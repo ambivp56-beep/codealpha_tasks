@@ -1,0 +1,3493 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVA CALC — Mathematics, Reimagined.</title>
+
+  <!-- Google Fonts: Space Grotesk & Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            nova: {
+              bg: '#050505',
+              surface: '#101014',
+              card: '#15151C',
+              border: 'rgba(255,255,255,0.08)',
+              purple: '#A855F7',
+              violet: '#7C3AED',
+              cyan: '#79E8ED',
+              lavender: '#C7A7FF',
+              muted: '#9999AA'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Math.js, Plotly.js, Three.js, Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-main: #050505;
+      --bg-secondary: #101014;
+      --bg-card: #15151C;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9999AA;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(21, 21, 28, 0.72);
+      --key-bg: #181820;
+      --key-hover: #22222E;
+      --key-num: #1E1E28;
+    }
+
+    html:not(.dark) {
+      --bg-main: #F4F5F8;
+      --bg-secondary: #FFFFFF;
+      --bg-card: #EAECEF;
+      --text-primary: #0B0B0F;
+      --text-secondary: #5A5A6E;
+      --border-subtle: rgba(0, 0, 0, 0.09);
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --key-bg: #FFFFFF;
+      --key-hover: #F0F1F5;
+      --key-num: #F8F9FB;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.5); }
+
+    /* Glassmorphism & Premium Surfaces */
+    .nova-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nova-surface {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .nova-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Tactile Calculator Key Styling */
+    .calc-key {
+      position: relative;
+      background: var(--key-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .calc-key:hover {
+      background: var(--key-hover);
+      border-color: rgba(199, 167, 255, 0.35);
+      transform: translateY(-1px);
+    }
+    .calc-key:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .calc-key-num {
+      background: var(--key-num);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+    }
+
+    .calc-key-accent {
+      background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
+      color: #FFFFFF !important;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+    }
+    .calc-key-accent:hover {
+      background: linear-gradient(135deg, #8B5CF6 0%, #B967FF 100%);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.55);
+    }
+
+    .calc-key-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #F87171;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .calc-key-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    /* Pill CTA Button matching reference aesthetic */
+    .pill-cta {
+      background: linear-gradient(90deg, #121218 0%, #261447 55%, #7C3AED 100%);
+      border: 1px solid rgba(199, 167, 255, 0.3);
+      box-shadow: 0 10px 35px -5px rgba(124, 58, 237, 0.45);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-cta:hover {
+      transform: translateY(-2px);
+      border-color: #79E8ED;
+      box-shadow: 0 14px 42px -4px rgba(168, 85, 247, 0.65);
+    }
+
+    /* Ambient Glows */
+    .hero-glow {
+      background: radial-gradient(circle at 50% 42%, rgba(124, 58, 237, 0.22) 0%, rgba(121, 232, 237, 0.08) 38%, rgba(5, 5, 5, 0) 70%);
+    }
+
+    /* LCD Screen Scanline Subtle Sheen */
+    .lcd-screen {
+      background: linear-gradient(180deg, rgba(16, 16, 22, 0.96) 0%, rgba(11, 11, 16, 0.99) 100%);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(199, 167, 255, 0.14);
+    }
+    html:not(.dark) .lcd-screen {
+      background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-500/30 selection:text-cyan-200">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 h-16 nova-glass border-b px-4 lg:px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <!-- Mobile Drawer Toggle -->
+      <button id="mobileMenuBtn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg nova-card hover:border-purple-500/40 text-current" aria-label="Open Navigation">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+
+      <!-- NOVA CALC Brand Logo -->
+      <button onclick="navigateTo('overview')" class="flex items-center gap-2.5 group text-left">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#79E8ED] via-[#C7A7FF] to-[#7C3AED] p-[1.5px] shadow-lg shadow-purple-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-[#09090D] rounded-[10.5px] flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.2 8.8L20.5 6.2L16.2 12L20.5 17.8L14.2 15.2L12 22L9.8 15.2L3.5 17.8L7.8 12L3.5 6.2L9.8 8.8L12 2Z" fill="url(#novaGrad)"/>
+              <defs>
+                <linearGradient id="novaGrad" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#79E8ED"/>
+                  <stop offset="0.5" stop-color="#C7A7FF"/>
+                  <stop offset="1" stop-color="#A855F7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold tracking-wider text-base sm:text-lg bg-gradient-to-r from-white via-[#C7A7FF] to-[#79E8ED] bg-clip-text text-transparent dark:from-white dark:via-[#C7A7FF] dark:to-[#79E8ED]">NOVA CALC</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/25">PRO</span>
+          </div>
+          <p class="text-[10px] text-[var(--text-secondary)] hidden sm:block tracking-wide">MATHEMATICS, REIMAGINED</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Center Quick Nav Pills (Desktop) -->
+    <nav class="hidden md:flex items-center gap-1 p-1 rounded-full nova-card">
+      <button onclick="navigateTo('overview')" data-nav-pill="overview" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">Overview</button>
+      <button onclick="navigateTo('scientific')" data-nav-pill="scientific" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">Scientific</button>
+      <button onclick="navigateTo('graphing')" data-nav-pill="graphing" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">Graphing</button>
+      <button onclick="navigateTo('solver')" data-nav-pill="solver" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">Solver & Calculus</button>
+      <button onclick="navigateTo('programmer')" data-nav-pill="programmer" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">Programmer</button>
+    </nav>
+
+    <!-- Right Header Controls -->
+    <div class="flex items-center gap-2">
+      <button id="quickAngleBtn" onclick="cycleAngleMode()" title="Cycle Angle Mode (DEG / RAD / GRAD)" class="px-2.5 py-1.5 rounded-lg nova-card text-xs font-mono font-semibold text-cyan-400 hover:border-cyan-400/50 transition">
+        DEG
+      </button>
+
+      <button onclick="toggleTheme()" title="Toggle Light / Dark Theme" class="p-2 rounded-lg nova-card hover:border-purple-400/50 transition" aria-label="Toggle Theme">
+        <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-lavender"></i>
+      </button>
+
+      <button onclick="navigateTo('scientific')" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-md shadow-purple-600/25 hover:opacity-95 transition">
+        <span>Workspace</span>
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="flex-1 flex relative">
+
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 nova-surface border-r flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-y-auto">
+      <div class="p-3 space-y-1">
+        <div class="px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">Workspaces</div>
+
+        <button onclick="navigateTo('overview')" data-nav="overview" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+          <span>Overview</span>
+        </button>
+
+        <button onclick="navigateTo('standard')" data-nav="standard" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="calculator" class="w-4 h-4 text-purple-400"></i>
+          <span>Standard Calculator</span>
+        </button>
+
+        <button onclick="navigateTo('scientific')" data-nav="scientific" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="sigma" class="w-4 h-4 text-violet-400"></i>
+          <span>Scientific Calculator</span>
+          <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">991MS</span>
+        </button>
+
+        <button onclick="navigateTo('graphing')" data-nav="graphing" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="line-chart" class="w-4 h-4 text-cyan-400"></i>
+          <span>Graphing Calculator</span>
+        </button>
+
+        <button onclick="navigateTo('solver')" data-nav="solver" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="function-square" class="w-4 h-4 text-pink-400"></i>
+          <span>Equation & Calculus</span>
+        </button>
+
+        <button onclick="navigateTo('programmer')" data-nav="programmer" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="binary" class="w-4 h-4 text-emerald-400"></i>
+          <span>Programmer Mode</span>
+        </button>
+
+        <button onclick="navigateTo('statistics')" data-nav="statistics" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-400"></i>
+          <span>Statistics Lab</span>
+        </button>
+
+        <button onclick="navigateTo('converter')" data-nav="converter" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-400"></i>
+          <span>Unit Converter</span>
+        </button>
+
+        <button onclick="navigateTo('matrix')" data-nav="matrix" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-400"></i>
+          <span>Matrix & Vector</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">System</div>
+
+        <button onclick="navigateTo('history')" data-nav="history" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="history" class="w-4 h-4 text-purple-300"></i>
+          <span>Calculation History</span>
+          <span id="sidebarHistoryBadge" class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-full nova-card">0</span>
+        </button>
+
+        <button onclick="navigateTo('settings')" data-nav="settings" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-zinc-400"></i>
+          <span>Settings & Precision</span>
+        </button>
+      </div>
+
+      <!-- Bottom Quick Status Card -->
+      <div class="p-3 m-3 rounded-xl nova-card text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[var(--text-secondary)]">Engine Status</span>
+          <span class="flex items-center gap-1.5 text-emerald-400 font-mono text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Ready
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-[var(--text-secondary)]">Ans Register</span>
+          <span id="sidebarAnsPreview" class="font-mono text-cyan-400 truncate max-w-[110px]">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE + RIGHT PANEL CONTAINER -->
+    <div class="flex-1 flex flex-col xl:flex-row min-w-0">
+
+      <!-- CENTER MAIN VIEWPORT -->
+      <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6 overflow-y-auto">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: OVERVIEW / HERO LANDING EXPERIENCE                -->
+        <!-- ========================================================= -->
+        <section id="view-overview" class="view-section space-y-10 max-w-6xl mx-auto">
+          <!-- Hero Showcase Card with 3D Pastel Floating Sculptures -->
+          <div class="relative rounded-3xl overflow-hidden bg-[#050505] border border-white/10 min-h-[520px] flex flex-col items-center justify-center text-center px-4 py-14 hero-glow shadow-2xl">
+            <!-- Three.js 3D Floating Pastel Sculpture Canvas -->
+            <div id="hero3dContainer" class="w-full h-[250px] sm:h-[290px] relative z-10 pointer-events-auto cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Hero Typography & CTA -->
+            <div class="relative z-20 max-w-2xl mx-auto -mt-3 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono tracking-widest uppercase text-[#C7A7FF]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#79E8ED]"></span>
+                NOVA CALC • PRECISION COMPUTATIONAL SUITE
+              </div>
+
+              <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight leading-[1.05] text-white">
+                Mathematics,<br />
+                <span class="bg-gradient-to-r from-[#79E8ED] via-[#C7A7FF] to-[#A855F7] bg-clip-text text-transparent">Reimagined.</span>
+              </h1>
+
+              <p class="text-sm sm:text-base text-[#9999AA] max-w-xl mx-auto leading-relaxed">
+                Complete scientific calculation engine inspired by classic hardware precision, engineered inside a luxury dark workspace with symbolic solvers, 2D graphing, matrix algebra, and base-N logic.
+              </p>
+
+              <!-- Pill CTA Button -->
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
+                <button onclick="navigateTo('scientific')" class="pill-cta group inline-flex items-center gap-4 pl-7 pr-2.5 py-2.5 rounded-full text-white font-display font-semibold text-sm tracking-wide">
+                  <span>LAUNCH CALCULATOR</span>
+                  <span class="w-9 h-9 rounded-full bg-[#09090D] border border-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-[#79E8ED]"></i>
+                  </span>
+                </button>
+
+                <button onclick="navigateTo('graphing')" class="px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold uppercase tracking-wider text-white transition">
+                  Open Graphing Studio
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Feature Bento Grid -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold">Computational Modules</h2>
+              <span class="text-xs text-[var(--text-secondary)]">Click any module to launch directly</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div onclick="navigateTo('scientific')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500/20 to-cyan-400/20 border border-purple-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="sigma" class="w-5 h-5 text-[#79E8ED]"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">991MS Scientific Engine</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Full SHIFT & ALPHA layers, DEG/RAD/GRAD trigonometry, hyperbolic functions, fractions (a b/c), factorials, permutations, and 9 memory registers.</p>
+              </div>
+
+              <div onclick="navigateTo('solver')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 border border-pink-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="function-square" class="w-5 h-5 text-pink-400"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">Equation & Calculus Lab</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Step-by-step quadratic & linear systems solver, numerical differentiation d/dx, Simpson definite integration ∫dx, fraction & complex arithmetic.</p>
+              </div>
+
+              <div onclick="navigateTo('graphing')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="line-chart" class="w-5 h-5 text-cyan-400"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">Interactive Graphing Studio</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Plot multiple simultaneous Cartesian equations with live coordinate inspection, custom color curves, zoom/pan controls, and high-res PNG export.</p>
+              </div>
+
+              <div onclick="navigateTo('programmer')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="binary" class="w-5 h-5 text-emerald-400"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">Programmer & Bitwise Logic</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Real-time HEX, DEC, OCT, and BIN conversion with interactive 32-bit toggle switches and AND, OR, XOR, NOT, LSH, RSH operations.</p>
+              </div>
+
+              <div onclick="navigateTo('matrix')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="grid-3x3" class="w-5 h-5 text-indigo-400"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">Matrix & Vector Algebra</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Compute 2×2 and 3×3 matrix addition, multiplication, determinants, inverses, transposes, plus 3D vector dot & cross products.</p>
+              </div>
+
+              <div onclick="navigateTo('statistics')" class="group nova-card rounded-2xl p-5 cursor-pointer hover:border-purple-500/50 transition-all hover:-translate-y-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center mb-4">
+                  <i data-lucide="bar-chart-3" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <h3 class="font-display font-semibold text-base mb-1.5 group-hover:text-[#C7A7FF] transition-colors">Statistics & 11-Category Converter</h3>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">Analyze datasets for mean, median, mode, variance, and standard deviation, or convert across 11 physical measurement domains.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: SCIENTIFIC & STANDARD CALCULATOR WORKSPACE        -->
+        <!-- ========================================================= -->
+        <section id="view-scientific" class="view-section hidden max-w-4xl mx-auto space-y-4">
+          <!-- Mode Header Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="calcWorkspaceTitle" class="font-display text-lg sm:text-xl font-bold">Scientific Calculator</h2>
+              <p id="calcWorkspaceSubtitle" class="text-xs text-[var(--text-secondary)]">Full 991MS-inspired multi-layer expression engine</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchCalcLayout('scientific')" id="btnModeSci" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-600 text-white">Scientific</button>
+              <button onclick="switchCalcLayout('standard')" id="btnModeStd" class="px-3 py-1.5 rounded-lg text-xs font-medium nova-card">Standard</button>
+              <button onclick="copyResult()" class="px-3 py-1.5 rounded-lg text-xs font-medium nova-card hover:border-cyan-400/50 flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual-Line High-Contrast Mathematical Display -->
+          <div class="lcd-screen rounded-2xl p-4 sm:p-5 space-y-3 relative overflow-hidden">
+            <!-- Status Indicators Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono border-b border-white/10 pb-2.5">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span id="ind-shift" class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400/40 border border-amber-500/20 font-bold transition-all">SHIFT</span>
+                <span id="ind-alpha" class="px-2 py-0.5 rounded bg-purple-500/10 text-purple-300/40 border border-purple-500/20 font-bold transition-all">ALPHA</span>
+                <span id="ind-hyp" class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300/40 border border-cyan-500/20 font-bold transition-all">HYP</span>
+                <span id="ind-sto" class="px-2 py-0.5 rounded bg-pink-500/10 text-pink-300/40 border border-pink-500/20 font-bold transition-all">STO</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="ind-mem" class="hidden px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">M</span>
+                <button onclick="cycleAngleMode()" id="ind-angle" class="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold hover:bg-cyan-500/25">DEG</button>
+                <button onclick="cycleFormatMode()" id="ind-format" class="px-2 py-0.5 rounded bg-white/5 text-[var(--text-secondary)] border border-white/10 hover:text-white">NORM</button>
+              </div>
+            </div>
+
+            <!-- Expression Input Line -->
+            <div class="relative">
+              <input
+                id="calcExpressionInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="0"
+                aria-label="Mathematical Expression"
+                class="w-full bg-transparent font-mono text-lg sm:text-xl text-[#C7A7FF] dark:text-[#C7A7FF] focus:outline-none tracking-wide"
+              />
+            </div>
+
+            <!-- Primary Formatted Result Line -->
+            <div class="flex items-end justify-between gap-3 pt-1">
+              <div id="calcSecondaryInfo" class="text-xs font-mono text-[var(--text-secondary)] truncate">
+                Ans = 0
+              </div>
+              <div id="calcResultDisplay" class="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-none tracking-tight text-right truncate">
+                0
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Memory & Variable Bar -->
+          <div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+            <button onclick="insertVariable('A')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">A</span>: <span id="mem-val-A" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('B')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">B</span>: <span id="mem-val-B" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('C')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">C</span>: <span id="mem-val-C" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('D')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">D</span>: <span id="mem-val-D" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('E')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">E</span>: <span id="mem-val-E" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('F')" class="nova-card hover:border-purple-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-purple-400 font-bold">F</span>: <span id="mem-val-F" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('X')" class="nova-card hover:border-cyan-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-cyan-400 font-bold">X</span>: <span id="mem-val-X" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('Y')" class="nova-card hover:border-cyan-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition">
+              <span class="text-cyan-400 font-bold">Y</span>: <span id="mem-val-Y" class="text-[var(--text-secondary)]">0</span>
+            </button>
+            <button onclick="insertVariable('M')" class="nova-card hover:border-emerald-400/50 rounded-lg py-1.5 px-2 text-center font-mono text-xs transition col-span-1">
+              <span class="text-emerald-400 font-bold">M</span>: <span id="mem-val-M" class="text-[var(--text-secondary)]">0</span>
+            </button>
+          </div>
+
+          <!-- SCIENTIFIC KEYPAD (Casio fx-991MS Inspired Organization) -->
+          <div id="scientificKeypadContainer" class="nova-surface border rounded-2xl p-3 sm:p-4 space-y-3 shadow-xl">
+            <!-- Row 0: Modifier & Replay Control Cluster -->
+            <div class="grid grid-cols-6 gap-1.5 sm:gap-2 items-center">
+              <button onclick="toggleShift()" id="key-shift" class="calc-key h-11 sm:h-12 text-amber-400 font-display font-bold text-xs tracking-wider">
+                SHIFT
+              </button>
+              <button onclick="toggleAlpha()" id="key-alpha" class="calc-key h-11 sm:h-12 text-purple-400 font-display font-bold text-xs tracking-wider">
+                ALPHA
+              </button>
+              <button onclick="moveCursor(-1)" title="Cursor Left" class="calc-key h-11 sm:h-12 text-xs">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button onclick="moveCursor(1)" title="Cursor Right" class="calc-key h-11 sm:h-12 text-xs">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="cycleAngleMode()" class="calc-key h-11 sm:h-12">
+                <span class="text-[9px] text-amber-400/80 font-mono">DRG►</span>
+                <span class="text-xs font-bold">MODE</span>
+              </button>
+              <button onclick="clearAllMemoryAndDisplay()" class="calc-key h-11 sm:h-12">
+                <span class="text-[9px] text-amber-400/80 font-mono">RESET</span>
+                <span class="text-xs font-bold text-rose-400">CLR</span>
+              </button>
+            </div>
+
+            <!-- Scientific Function Matrix (6 Columns × 4 Rows) -->
+            <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
+              <!-- Row 1 -->
+              <button onclick="handleSciKey('calc')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">SOLVE</span>
+                <span class="text-xs font-semibold">CALC</span>
+              </button>
+              <button onclick="handleSciKey('integral')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">d/dx</span>
+                <span class="text-xs font-semibold">∫dx</span>
+              </button>
+              <button onclick="handleSciKey('nPr')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">nCr</span>
+                <span class="text-xs font-semibold">nPr</span>
+              </button>
+              <button onclick="handleSciKey('pol')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">Rec(</span>
+                <span class="text-xs font-semibold">Pol(</span>
+              </button>
+              <button onclick="handleSciKey('inv')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">x!</span>
+                <span class="text-xs font-semibold">x⁻¹</span>
+              </button>
+              <button onclick="handleSciKey('const')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">CONV</span>
+                <span class="text-xs font-semibold">CONST</span>
+              </button>
+
+              <!-- Row 2 -->
+              <button onclick="handleSciKey('frac')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">d/c</span>
+                <span class="text-xs font-semibold">a b/c</span>
+              </button>
+              <button onclick="handleSciKey('sqrt')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">∛</span>
+                <span class="text-xs font-semibold">√</span>
+              </button>
+              <button onclick="handleSciKey('sq')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">x³</span>
+                <span class="text-xs font-semibold">x²</span>
+              </button>
+              <button onclick="handleSciKey('pow')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">ˣ√</span>
+                <span class="text-xs font-semibold">^</span>
+              </button>
+              <button onclick="handleSciKey('log')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">10ˣ</span>
+                <span class="text-xs font-semibold">log</span>
+              </button>
+              <button onclick="handleSciKey('ln')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">eˣ <span class="text-purple-400">e</span></span>
+                <span class="text-xs font-semibold">ln</span>
+              </button>
+
+              <!-- Row 3 -->
+              <button onclick="handleSciKey('neg')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-purple-400">A</span>
+                <span class="text-xs font-semibold">(-)</span>
+              </button>
+              <button onclick="handleSciKey('dms')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">← <span class="text-purple-400">B</span></span>
+                <span class="text-xs font-semibold">°′″</span>
+              </button>
+              <button onclick="handleSciKey('hyp')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-purple-400">C</span>
+                <span class="text-xs font-semibold text-cyan-300">hyp</span>
+              </button>
+              <button onclick="handleSciKey('sin')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">sin⁻¹ <span class="text-purple-400">D</span></span>
+                <span class="text-xs font-semibold">sin</span>
+              </button>
+              <button onclick="handleSciKey('cos')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">cos⁻¹ <span class="text-purple-400">E</span></span>
+                <span class="text-xs font-semibold">cos</span>
+              </button>
+              <button onclick="handleSciKey('tan')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">tan⁻¹ <span class="text-purple-400">F</span></span>
+                <span class="text-xs font-semibold">tan</span>
+              </button>
+
+              <!-- Row 4 -->
+              <button onclick="handleSciKey('rcl')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">STO</span>
+                <span class="text-xs font-semibold">RCL</span>
+              </button>
+              <button onclick="handleSciKey('eng')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">← <span class="text-cyan-400">i</span></span>
+                <span class="text-xs font-semibold">ENG</span>
+              </button>
+              <button onclick="handleSciKey('lparen')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">abs</span>
+                <span class="text-xs font-semibold">(</span>
+              </button>
+              <button onclick="handleSciKey('rparen')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-purple-400">X</span>
+                <span class="text-xs font-semibold">)</span>
+              </button>
+              <button onclick="handleSciKey('comma')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-purple-400">Y</span>
+                <span class="text-xs font-semibold">,</span>
+              </button>
+              <button onclick="handleSciKey('mplus')" class="calc-key h-12 sm:h-13">
+                <span class="text-[9px] font-mono text-amber-400">M- <span class="text-purple-400">M</span></span>
+                <span class="text-xs font-semibold">M+</span>
+              </button>
+            </div>
+
+            <!-- Numeric & Primary Operators Cluster (5 Columns × 4 Rows) -->
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2 pt-1">
+              <!-- Row 1 -->
+              <button onclick="appendToken('7')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">7</button>
+              <button onclick="appendToken('8')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">8</button>
+              <button onclick="appendToken('9')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">9</button>
+              <button onclick="backspaceExpression()" class="calc-key calc-key-danger h-12 sm:h-14 font-display font-bold text-xs sm:text-sm">DEL</button>
+              <button onclick="clearExpression()" class="calc-key calc-key-danger h-12 sm:h-14 font-display font-bold text-xs sm:text-sm">AC</button>
+
+              <!-- Row 2 -->
+              <button onclick="appendToken('4')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">4</button>
+              <button onclick="appendToken('5')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">5</button>
+              <button onclick="appendToken('6')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">6</button>
+              <button onclick="appendToken('×')" class="calc-key h-12 sm:h-14 text-lg text-[#C7A7FF] font-semibold">×</button>
+              <button onclick="appendToken('÷')" class="calc-key h-12 sm:h-14 text-lg text-[#C7A7FF] font-semibold">÷</button>
+
+              <!-- Row 3 -->
+              <button onclick="appendToken('1')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">1</button>
+              <button onclick="appendToken('2')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">2</button>
+              <button onclick="appendToken('3')" class="calc-key calc-key-num h-12 sm:h-14 text-lg">3</button>
+              <button onclick="appendToken('+')" class="calc-key h-12 sm:h-14 text-lg text-[#C7A7FF] font-semibold">+</button>
+              <button onclick="appendToken('-')" class="calc-key h-12 sm:h-14 text-lg text-[#C7A7FF] font-semibold">−</button>
+
+              <!-- Row 4 -->
+              <button onclick="handleZeroKey()" class="calc-key calc-key-num h-12 sm:h-14">
+                <span class="text-[9px] font-mono text-amber-400">Rnd</span>
+                <span class="text-lg">0</span>
+              </button>
+              <button onclick="handleDotKey()" class="calc-key calc-key-num h-12 sm:h-14">
+                <span class="text-[9px] font-mono text-amber-400">Ran#</span>
+                <span class="text-lg">.</span>
+              </button>
+              <button onclick="handleExpKey()" class="calc-key h-12 sm:h-14">
+                <span class="text-[9px] font-mono text-amber-400">π</span>
+                <span class="text-xs font-semibold">×10ˣ</span>
+              </button>
+              <button onclick="handleAnsKey()" class="calc-key h-12 sm:h-14">
+                <span class="text-[9px] font-mono text-amber-400">DRG</span>
+                <span class="text-xs font-semibold text-cyan-300">Ans</span>
+              </button>
+              <button onclick="handleEqualsKey()" class="calc-key calc-key-accent h-12 sm:h-14">
+                <span class="text-[9px] font-mono text-white/80">%</span>
+                <span class="text-xl font-bold">=</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STANDARD CALCULATOR COMPACT KEYPAD -->
+          <div id="standardKeypadContainer" class="hidden nova-surface border rounded-2xl p-4 shadow-xl">
+            <div class="grid grid-cols-4 gap-2.5">
+              <button onclick="clearExpression()" class="calc-key calc-key-danger h-14 font-bold">AC</button>
+              <button onclick="backspaceExpression()" class="calc-key calc-key-danger h-14 font-bold">DEL</button>
+              <button onclick="appendToken('%')" class="calc-key h-14 text-base text-cyan-300">%</button>
+              <button onclick="appendToken('÷')" class="calc-key h-14 text-xl text-[#C7A7FF]">÷</button>
+
+              <button onclick="appendToken('7')" class="calc-key calc-key-num h-14 text-xl">7</button>
+              <button onclick="appendToken('8')" class="calc-key calc-key-num h-14 text-xl">8</button>
+              <button onclick="appendToken('9')" class="calc-key calc-key-num h-14 text-xl">9</button>
+              <button onclick="appendToken('×')" class="calc-key h-14 text-xl text-[#C7A7FF]">×</button>
+
+              <button onclick="appendToken('4')" class="calc-key calc-key-num h-14 text-xl">4</button>
+              <button onclick="appendToken('5')" class="calc-key calc-key-num h-14 text-xl">5</button>
+              <button onclick="appendToken('6')" class="calc-key calc-key-num h-14 text-xl">6</button>
+              <button onclick="appendToken('-')" class="calc-key h-14 text-xl text-[#C7A7FF]">−</button>
+
+              <button onclick="appendToken('1')" class="calc-key calc-key-num h-14 text-xl">1</button>
+              <button onclick="appendToken('2')" class="calc-key calc-key-num h-14 text-xl">2</button>
+              <button onclick="appendToken('3')" class="calc-key calc-key-num h-14 text-xl">3</button>
+              <button onclick="appendToken('+')" class="calc-key h-14 text-xl text-[#C7A7FF]">+</button>
+
+              <button onclick="toggleSignExpression()" class="calc-key h-14 text-base">+/−</button>
+              <button onclick="appendToken('0')" class="calc-key calc-key-num h-14 text-xl">0</button>
+              <button onclick="appendToken('.')" class="calc-key calc-key-num h-14 text-xl">.</button>
+              <button onclick="evaluateExpression()" class="calc-key calc-key-accent h-14 text-2xl font-bold">=</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: GRAPHING CALCULATOR (PLOTLY.JS)                   -->
+        <!-- ========================================================= -->
+        <section id="view-graphing" class="view-section hidden max-w-6xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl font-bold">Graphing Studio</h2>
+              <p class="text-xs text-[var(--text-secondary)]">Plot multiple Cartesian curves y = f(x) with interactive trace & PNG export</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="addGraphFunction()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Curve
+              </button>
+              <button onclick="resetGraphBounds()" class="px-3 py-1.5 rounded-lg nova-card text-xs font-medium hover:border-cyan-400/50">
+                Reset View
+              </button>
+              <button onclick="exportGraphPNG()" class="px-3 py-1.5 rounded-lg nova-card text-xs font-medium hover:border-purple-400/50 flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Function List & Range Controls -->
+            <div class="lg:col-span-4 nova-surface border rounded-2xl p-4 space-y-4">
+              <div class="space-y-2.5" id="graphFunctionsList"></div>
+
+              <div class="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+                <div class="text-xs font-semibold text-[var(--text-secondary)]">Domain Range [Xmin, Xmax]</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[10px] text-[var(--text-secondary)]">X Min</label>
+                    <input id="graphXMin" type="number" value="-10" onchange="renderGraph()" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg nova-card font-mono text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-[var(--text-secondary)]">X Max</label>
+                    <input id="graphXMax" type="number" value="10" onchange="renderGraph()" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg nova-card font-mono text-xs" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Preset Equations -->
+              <div class="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+                <div class="text-xs font-semibold text-[var(--text-secondary)]">Presets</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="loadGraphPreset('trig')" class="px-2.5 py-1 rounded-md nova-card text-[11px] hover:border-cyan-400/50">sin(x) & cos(x)</button>
+                  <button onclick="loadGraphPreset('poly')" class="px-2.5 py-1 rounded-md nova-card text-[11px] hover:border-purple-400/50">x³ - 3x</button>
+                  <button onclick="loadGraphPreset('damped')" class="px-2.5 py-1 rounded-md nova-card text-[11px] hover:border-pink-400/50">e^(-0.2x)·sin(3x)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Plotly Canvas -->
+            <div class="lg:col-span-8 nova-surface border rounded-2xl p-3 flex flex-col">
+              <div id="plotlyGraphContainer" class="w-full h-[420px] sm:h-[470px]"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: EQUATION, CALCULUS, FRACTION & COMPLEX SOLVER     -->
+        <!-- ========================================================= -->
+        <section id="view-solver" class="view-section hidden max-w-5xl mx-auto space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold">Equation & Calculus Laboratory</h2>
+            <p class="text-xs text-[var(--text-secondary)]">Algebraic solvers, numerical differentiation, definite integration, fractions & complex arithmetic</p>
+          </div>
+
+          <!-- Sub-module Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchSolverTab('quad')" data-solver-tab="quad" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white">Linear & Quadratic</button>
+            <button onclick="switchSolverTab('system')" data-solver-tab="system" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold nova-card">2×2 & 3×3 Systems</button>
+            <button onclick="switchSolverTab('calculus')" data-solver-tab="calculus" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold nova-card">d/dx & ∫dx Calculus</button>
+            <button onclick="switchSolverTab('fraction')" data-solver-tab="fraction" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold nova-card">Fraction Lab</button>
+            <button onclick="switchSolverTab('complex')" data-solver-tab="complex" class="solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold nova-card">Complex Numbers</button>
+          </div>
+
+          <!-- TAB A: Linear & Quadratic Solver -->
+          <div id="solver-panel-quad" class="solver-panel nova-surface border rounded-2xl p-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Quadratic ax^2 + bx + c = 0 -->
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base text-[#C7A7FF]">Quadratic Equation: ax² + bx + c = 0</h3>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">a</label>
+                    <input id="quadA" type="number" value="1" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">b</label>
+                    <input id="quadB" type="number" value="-5" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">c</label>
+                    <input id="quadC" type="number" value="6" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                </div>
+                <button onclick="solveQuadratic()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-xs font-semibold">Solve Quadratic</button>
+                <div id="quadResultBox" class="p-3.5 rounded-xl nova-card font-mono text-xs space-y-1.5">
+                  <div class="text-cyan-400">Roots: x₁ = 3, x₂ = 2</div>
+                  <div class="text-[var(--text-secondary)]">Discriminant Δ = b² - 4ac = 1</div>
+                  <div class="text-[var(--text-secondary)]">Vertex: (2.5, -0.25)</div>
+                </div>
+              </div>
+
+              <!-- Linear ax + b = c -->
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base text-[#79E8ED]">Linear Equation: ax + b = c</h3>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">a</label>
+                    <input id="linA" type="number" value="4" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">b</label>
+                    <input id="linB" type="number" value="-8" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">c</label>
+                    <input id="linC" type="number" value="12" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                  </div>
+                </div>
+                <button onclick="solveLinear()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-500 text-white text-xs font-semibold">Solve Linear</button>
+                <div id="linResultBox" class="p-3.5 rounded-xl nova-card font-mono text-xs space-y-1.5">
+                  <div class="text-cyan-400">Solution: x = 5</div>
+                  <div class="text-[var(--text-secondary)]">Step 1: 4x = 12 - (-8) = 20</div>
+                  <div class="text-[var(--text-secondary)]">Step 2: x = 20 / 4 = 5</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB B: Systems of Linear Equations -->
+          <div id="solver-panel-system" class="solver-panel hidden nova-surface border rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-semibold text-base">2×2 System of Linear Equations (a₁x + b₁y = c₁, a₂x + b₂y = c₂)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-semibold text-purple-300">Equation 1</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="sysA1" type="number" value="2" placeholder="a1" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="sysB1" type="number" value="3" placeholder="b1" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="sysC1" type="number" value="13" placeholder="c1" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-semibold text-cyan-300">Equation 2</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="sysA2" type="number" value="5" placeholder="a2" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="sysB2" type="number" value="-1" placeholder="b2" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="sysC2" type="number" value="7" placeholder="c2" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+            <button onclick="solveSystem2x2()" class="px-5 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">Solve System</button>
+            <div id="sysResultBox" class="p-4 rounded-xl nova-card font-mono text-xs text-cyan-300">
+              x = 2, y = 3 (Determinant D = -17)
+            </div>
+            <div class="border-t border-[var(--border-subtle)] pt-4 space-y-3">
+              <h3 class="font-display font-semibold text-sm">3×3 System (a₁x+b₁y+c₁z=d₁, ...)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="p-3 rounded-xl nova-card space-y-2"><div class="text-[11px] text-purple-300">Equation 1</div><div class="grid grid-cols-4 gap-1.5"><input id="sys3_1_1" type="number" step="any" value="1" placeholder="x" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_1_2" type="number" step="any" value="1" placeholder="y" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_1_3" type="number" step="any" value="1" placeholder="z" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_1_4" type="number" step="any" value="6" placeholder="=" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /></div></div>
+                <div class="p-3 rounded-xl nova-card space-y-2"><div class="text-[11px] text-cyan-300">Equation 2</div><div class="grid grid-cols-4 gap-1.5"><input id="sys3_2_1" type="number" step="any" value="1" placeholder="x" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_2_2" type="number" step="any" value="-1" placeholder="y" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_2_3" type="number" step="any" value="1" placeholder="z" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_2_4" type="number" step="any" value="2" placeholder="=" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /></div></div>
+                <div class="p-3 rounded-xl nova-card space-y-2"><div class="text-[11px] text-amber-300">Equation 3</div><div class="grid grid-cols-4 gap-1.5"><input id="sys3_3_1" type="number" step="any" value="1" placeholder="x" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_3_2" type="number" step="any" value="2" placeholder="y" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_3_3" type="number" step="any" value="-1" placeholder="z" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /><input id="sys3_3_4" type="number" step="any" value="1" placeholder="=" class="min-w-0 w-full px-1.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-[10px]" /></div></div>
+              </div>
+              <button onclick="solveSystem3x3()" class="px-5 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">Solve 3×3 System</button>
+              <div id="sys3ResultBox" class="p-4 rounded-xl nova-card font-mono text-xs text-cyan-300">Enter coefficients and solve for x, y and z.</div>
+            </div>
+          </div>
+
+          <!-- TAB C: Numerical Differentiation & Integration -->
+          <div id="solver-panel-calculus" class="solver-panel hidden nova-surface border rounded-2xl p-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Numerical Derivative -->
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base text-[#C7A7FF]">Numerical Derivative: d/dx [f(x)] at x = x₀</h3>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Function f(x)</label>
+                  <input id="derivFunc" type="text" value="x^3 + 2*x^2 - 5*x + 1" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Evaluation Point x₀</label>
+                  <input id="derivPoint" type="number" value="2" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-xs" />
+                </div>
+                <button onclick="computeNumericalDerivative()" class="w-full py-2.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">Compute d/dx</button>
+                <div id="derivResultBox" class="p-3.5 rounded-xl nova-card font-mono text-xs text-cyan-300">
+                  f'(2) = 15
+                </div>
+              </div>
+
+              <!-- Definite Integral -->
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base text-[#79E8ED]">Definite Integral: ∫ₐᵇ f(x) dx</h3>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Integrand f(x)</label>
+                  <input id="integFunc" type="text" value="2*x + 12" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-xs" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">Lower Limit a</label>
+                    <input id="integA" type="number" value="0" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-secondary)]">Upper Limit b</label>
+                    <input id="integB" type="number" value="3" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-xs" />
+                  </div>
+                </div>
+                <button onclick="computeDefiniteIntegral()" class="w-full py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Integrate ∫ₐᵇ f(x)dx</button>
+                <div id="integResultBox" class="p-3.5 rounded-xl nova-card font-mono text-xs text-cyan-300">
+                  ∫₀³ (2x + 12) dx = 45
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB D: Fraction Calculator -->
+          <div id="solver-panel-fraction" class="solver-panel hidden nova-surface border rounded-2xl p-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base">Fraction Arithmetic & Simplification</h3>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 space-y-1">
+                    <input id="fracN1" type="number" value="1" class="w-full px-2.5 py-1.5 rounded-lg nova-card text-center font-mono text-sm" />
+                    <div class="h-[1px] bg-white/30"></div>
+                    <input id="fracD1" type="number" value="2" class="w-full px-2.5 py-1.5 rounded-lg nova-card text-center font-mono text-sm" />
+                  </div>
+                  <select id="fracOp" class="px-3 py-2 rounded-xl nova-card font-mono text-base font-bold text-purple-400">
+                    <option value="+">+</option>
+                    <option value="-">−</option>
+                    <option value="*">×</option>
+                    <option value="/">÷</option>
+                  </select>
+                  <div class="flex-1 space-y-1">
+                    <input id="fracN2" type="number" value="1" class="w-full px-2.5 py-1.5 rounded-lg nova-card text-center font-mono text-sm" />
+                    <div class="h-[1px] bg-white/30"></div>
+                    <input id="fracD2" type="number" value="4" class="w-full px-2.5 py-1.5 rounded-lg nova-card text-center font-mono text-sm" />
+                  </div>
+                </div>
+                <button onclick="computeFractionOp()" class="w-full py-2.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">Calculate Fraction</button>
+                <div id="fracResultBox" class="p-3.5 rounded-xl nova-card font-mono text-xs space-y-1">
+                  <div class="text-cyan-400 text-sm font-bold">Improper / Reduced: 3/4</div>
+                  <div class="text-[var(--text-secondary)]">Mixed Form: 3/4 | Decimal: 0.75</div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="font-display font-semibold text-base">Decimal → Exact Fraction</h3>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Decimal Number</label>
+                  <input id="decToFracInput" type="number" step="any" value="0.375" class="w-full mt-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                </div>
+                <button onclick="convertDecimalToFraction()" class="w-full py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Convert to Fraction</button>
+                <div id="decToFracResult" class="p-3.5 rounded-xl nova-card font-mono text-xs text-cyan-300">
+                  0.375 = 3/8
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB E: Complex Numbers -->
+          <div id="solver-panel-complex" class="solver-panel hidden nova-surface border rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-semibold text-base">Complex Number Analyzer & Arithmetic (z = a + bi)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-semibold text-purple-300">Complex z₁ = a + bi</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="compA1" type="number" value="3" placeholder="Real a" class="px-3 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="compB1" type="number" value="4" placeholder="Imag b" class="px-3 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-semibold text-cyan-300">Complex z₂ = c + di</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="compA2" type="number" value="1" placeholder="Real c" class="px-3 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="compB2" type="number" value="-2" placeholder="Imag d" class="px-3 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="computeComplex('add')" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">z₁ + z₂</button>
+              <button onclick="computeComplex('sub')" class="px-4 py-2 rounded-xl nova-card text-xs font-semibold">z₁ − z₂</button>
+              <button onclick="computeComplex('mul')" class="px-4 py-2 rounded-xl nova-card text-xs font-semibold">z₁ × z₂</button>
+              <button onclick="computeComplex('div')" class="px-4 py-2 rounded-xl nova-card text-xs font-semibold">z₁ ÷ z₂</button>
+              <button onclick="computeComplex('props')" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">|z₁|, arg(z₁), Conj(z₁)</button>
+            </div>
+            <div id="complexResultBox" class="p-4 rounded-xl nova-card font-mono text-xs space-y-1 text-cyan-300">
+              z₁ = 3 + 4i | Magnitude |z₁| = 5 | Argument θ = 53.13° (0.9273 rad) | Conjugate = 3 - 4i
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 5: PROGRAMMER CALCULATOR                             -->
+        <!-- ========================================================= -->
+        <section id="view-programmer" class="view-section hidden max-w-4xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl font-bold">Programmer & Bitwise Calculator</h2>
+              <p class="text-xs text-[var(--text-secondary)]">Real-time HEX / DEC / OCT / BIN base conversion & 32-bit bitwise logic</p>
+            </div>
+            <button onclick="progClear()" class="px-3 py-1.5 rounded-lg calc-key-danger text-xs font-bold">CLEAR</button>
+          </div>
+
+          <!-- Simultaneous Base Readouts -->
+          <div class="nova-surface border rounded-2xl p-4 space-y-2.5 font-mono">
+            <div onclick="setProgBase(16)" id="prog-row-16" class="prog-base-row flex items-center justify-between p-2.5 rounded-xl nova-card cursor-pointer border-l-4 border-l-purple-500">
+              <span class="text-xs font-bold text-purple-400 w-12">HEX</span>
+              <span id="prog-val-16" class="text-base sm:text-lg font-bold tracking-wider truncate">0</span>
+            </div>
+            <div onclick="setProgBase(10)" id="prog-row-10" class="prog-base-row flex items-center justify-between p-2.5 rounded-xl nova-card cursor-pointer border-l-4 border-l-cyan-400 bg-cyan-500/5">
+              <span class="text-xs font-bold text-cyan-400 w-12">DEC</span>
+              <span id="prog-val-10" class="text-base sm:text-lg font-bold tracking-wider truncate">0</span>
+            </div>
+            <div onclick="setProgBase(8)" id="prog-row-8" class="prog-base-row flex items-center justify-between p-2.5 rounded-xl nova-card cursor-pointer border-l-4 border-l-amber-400">
+              <span class="text-xs font-bold text-amber-400 w-12">OCT</span>
+              <span id="prog-val-8" class="text-base sm:text-lg font-bold tracking-wider truncate">0</span>
+            </div>
+            <div onclick="setProgBase(2)" id="prog-row-2" class="prog-base-row flex items-center justify-between p-2.5 rounded-xl nova-card cursor-pointer border-l-4 border-l-emerald-400">
+              <span class="text-xs font-bold text-emerald-400 w-12">BIN</span>
+              <span id="prog-val-2" class="text-xs sm:text-sm font-bold tracking-widest break-all text-right">0000</span>
+            </div>
+          </div>
+
+          <!-- Interactive 16-bit Toggle Grid -->
+          <div class="nova-surface border rounded-2xl p-3.5">
+            <div class="text-[11px] font-mono text-[var(--text-secondary)] mb-2">Interactive Bit Toggles (32-bit view · Bits 31 to 0)</div>
+            <div id="progBitGrid" class="grid grid-cols-8 sm:grid-cols-16 gap-1.5"></div>
+          </div>
+
+          <!-- Programmer Keypad -->
+          <div class="nova-surface border rounded-2xl p-4 grid grid-cols-6 gap-2 font-mono">
+            <!-- Hex Letters -->
+            <button onclick="progInputDigit('A')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">A</button>
+            <button onclick="progInputDigit('B')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">B</button>
+            <button onclick="progInputDigit('C')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">C</button>
+            <button onclick="progInputDigit('D')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">D</button>
+            <button onclick="progInputDigit('E')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">E</button>
+            <button onclick="progInputDigit('F')" data-hex="true" class="calc-key h-11 text-sm font-bold text-purple-300">F</button>
+
+            <!-- Bitwise Operators -->
+            <button onclick="progBitwiseOp('AND')" class="calc-key h-11 text-xs font-bold text-cyan-300">AND</button>
+            <button onclick="progBitwiseOp('OR')" class="calc-key h-11 text-xs font-bold text-cyan-300">OR</button>
+            <button onclick="progBitwiseOp('XOR')" class="calc-key h-11 text-xs font-bold text-cyan-300">XOR</button>
+            <button onclick="progBitwiseOp('NOT')" class="calc-key h-11 text-xs font-bold text-amber-300">NOT</button>
+            <button onclick="progBitwiseOp('LSH')" class="calc-key h-11 text-xs font-bold text-cyan-300">&lt;&lt; LSH</button>
+            <button onclick="progBitwiseOp('RSH')" class="calc-key h-11 text-xs font-bold text-cyan-300">&gt;&gt; RSH</button>
+
+            <!-- Digits -->
+            <button onclick="progInputDigit('7')" class="calc-key calc-key-num h-12">7</button>
+            <button onclick="progInputDigit('8')" class="calc-key calc-key-num h-12">8</button>
+            <button onclick="progInputDigit('9')" class="calc-key calc-key-num h-12">9</button>
+            <button onclick="progArithmeticOp('+')" class="calc-key h-12 text-purple-300">+</button>
+            <button onclick="progArithmeticOp('-')" class="calc-key h-12 text-purple-300">−</button>
+            <button onclick="progBackspace()" class="calc-key calc-key-danger h-12 text-xs">DEL</button>
+
+            <button onclick="progInputDigit('4')" class="calc-key calc-key-num h-12">4</button>
+            <button onclick="progInputDigit('5')" class="calc-key calc-key-num h-12">5</button>
+            <button onclick="progInputDigit('6')" class="calc-key calc-key-num h-12">6</button>
+            <button onclick="progArithmeticOp('*')" class="calc-key h-12 text-purple-300">×</button>
+            <button onclick="progArithmeticOp('/')" class="calc-key h-12 text-purple-300">÷</button>
+            <button onclick="progClear()" class="calc-key calc-key-danger h-12 text-xs">AC</button>
+
+            <button onclick="progInputDigit('1')" class="calc-key calc-key-num h-12">1</button>
+            <button onclick="progInputDigit('2')" class="calc-key calc-key-num h-12">2</button>
+            <button onclick="progInputDigit('3')" class="calc-key calc-key-num h-12">3</button>
+            <button onclick="progInputDigit('0')" class="calc-key calc-key-num h-12 col-span-1">0</button>
+            <button onclick="progEvaluate()" class="calc-key calc-key-accent h-12 col-span-2 font-bold text-lg">=</button>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 6: STATISTICS CALCULATOR                             -->
+        <!-- ========================================================= -->
+        <section id="view-statistics" class="view-section hidden max-w-5xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold">Statistics Lab</h2>
+              <p class="text-xs text-[var(--text-secondary)]">Enter dataset values via table or comma-separated batch input</p>
+            </div>
+            <button onclick="clearStatsData()" class="px-3 py-1.5 rounded-lg calc-key-danger text-xs font-semibold">Reset Dataset</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Data Entry Panel -->
+            <div class="lg:col-span-5 nova-surface border rounded-2xl p-4 space-y-3">
+              <div class="flex gap-2">
+                <input id="statSingleInput" type="number" step="any" placeholder="Enter number..." onkeydown="if(event.key==='Enter') addStatValue()" class="flex-1 px-3 py-2 rounded-xl nova-card font-mono text-sm" />
+                <button onclick="addStatValue()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Add</button>
+              </div>
+
+              <div>
+                <label class="text-[11px] text-[var(--text-secondary)]">Batch Paste (comma or space separated)</label>
+                <div class="flex gap-2 mt-1">
+                  <input id="statBatchInput" type="text" placeholder="e.g. 12, 15, 18, 22, 22, 29" class="flex-1 px-3 py-1.5 rounded-xl nova-card font-mono text-xs" />
+                  <button onclick="importStatBatch()" class="px-3 py-1.5 rounded-xl nova-card text-xs font-semibold hover:border-cyan-400/50">Import</button>
+                </div>
+              </div>
+
+              <div class="max-h-64 overflow-y-auto rounded-xl nova-card divide-y divide-[var(--border-subtle)]" id="statsTableBody"></div>
+            </div>
+
+            <!-- Live Statistical Metrics Grid -->
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start" id="statsMetricsGrid"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 7: UNIT CONVERTER                                    -->
+        <!-- ========================================================= -->
+        <section id="view-converter" class="view-section hidden max-w-4xl mx-auto space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold">Precision Unit Converter</h2>
+            <p class="text-xs text-[var(--text-secondary)]">Instant multi-domain scientific & engineering unit conversions across 11 categories</p>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="converterCategories" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- Conversion Card -->
+          <div class="nova-surface border rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-end">
+              <div class="md:col-span-5 space-y-2">
+                <label class="text-xs text-[var(--text-secondary)]">From</label>
+                <input id="convInputVal" type="number" value="1" oninput="runUnitConversion()" class="w-full px-4 py-3 rounded-xl nova-card font-mono text-xl font-bold" />
+                <select id="convFromUnit" onchange="runUnitConversion()" class="w-full px-3 py-2.5 rounded-xl nova-card text-sm"></select>
+              </div>
+
+              <div class="md:col-span-1 flex justify-center pb-1">
+                <button onclick="swapConverterUnits()" title="Swap Units" class="p-3 rounded-full nova-card hover:border-cyan-400/60 transition">
+                  <i data-lucide="arrow-left-right" class="w-4 h-4 text-cyan-400"></i>
+                </button>
+              </div>
+
+              <div class="md:col-span-5 space-y-2">
+                <label class="text-xs text-[var(--text-secondary)]">To</label>
+                <div id="convOutputVal" class="w-full px-4 py-3 rounded-xl lcd-screen font-mono text-xl font-bold text-[#79E8ED] truncate">
+                  100
+                </div>
+                <select id="convToUnit" onchange="runUnitConversion()" class="w-full px-3 py-2.5 rounded-xl nova-card text-sm"></select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 8: MATRIX & VECTOR LAB                               -->
+        <!-- ========================================================= -->
+        <section id="view-matrix" class="view-section hidden max-w-5xl mx-auto space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold">Matrix & 3D Vector Laboratory</h2>
+            <p class="text-xs text-[var(--text-secondary)]">Linear algebra operations for 2×2 / 3×3 matrices and 3D Euclidean vectors</p>
+          </div>
+
+          <!-- Matrix Calculator -->
+          <div class="nova-surface border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-semibold text-base text-[#C7A7FF]">Matrix Operations</h3>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-[var(--text-secondary)]">Dimension:</span>
+                <button onclick="setMatrixSize(2)" id="matSize2Btn" class="px-3 py-1 rounded-lg bg-purple-600 text-white text-xs font-mono">2×2</button>
+                <button onclick="setMatrixSize(3)" id="matSize3Btn" class="px-3 py-1 rounded-lg nova-card text-xs font-mono">3×3</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <div class="text-xs font-mono font-bold text-purple-300">Matrix A</div>
+                <div id="matrixAGrid" class="grid grid-cols-2 gap-2"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-mono font-bold text-cyan-300">Matrix B</div>
+                <div id="matrixBGrid" class="grid grid-cols-2 gap-2"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="computeMatrixOp('add')" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">A + B</button>
+              <button onclick="computeMatrixOp('sub')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold">A − B</button>
+              <button onclick="computeMatrixOp('mul')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold">A × B</button>
+              <button onclick="computeMatrixOp('detA')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold text-cyan-300">det(A)</button>
+              <button onclick="computeMatrixOp('invA')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold text-cyan-300">inv(A)</button>
+              <button onclick="computeMatrixOp('transA')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold text-cyan-300">transpose(A)</button>
+            </div>
+
+            <div id="matrixResultBox" class="p-4 rounded-xl nova-card font-mono text-xs whitespace-pre-wrap text-cyan-300">
+              Select a matrix operation above to compute.
+            </div>
+          </div>
+
+          <!-- 3D Vector Calculator -->
+          <div class="nova-surface border rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-semibold text-base text-[#79E8ED]">3D Vector Operations (i, j, k)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-mono font-bold text-purple-300">Vector u = ⟨uₓ, uᵧ, u₂⟩</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="vecUx" type="number" value="3" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="vecUy" type="number" value="4" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="vecUz" type="number" value="0" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl nova-card space-y-2">
+                <div class="text-xs font-mono font-bold text-cyan-300">Vector v = ⟨vₓ, vᵧ, v₂⟩</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="vecVx" type="number" value="1" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="vecVy" type="number" value="2" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                  <input id="vecVz" type="number" value="5" class="px-2.5 py-2 rounded-lg bg-black/30 border border-white/10 font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="computeVectorOp('add')" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">u + v</button>
+              <button onclick="computeVectorOp('dot')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold text-cyan-300">Dot Product (u · v)</button>
+              <button onclick="computeVectorOp('cross')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold text-cyan-300">Cross Product (u × v)</button>
+              <button onclick="computeVectorOp('mag')" class="px-3.5 py-2 rounded-xl nova-card text-xs font-semibold">Magnitudes |u|, |v| & Angle</button>
+            </div>
+            <div id="vectorResultBox" class="p-4 rounded-xl nova-card font-mono text-xs text-cyan-300">
+              |u| = 5, |v| = 5.4772, u · v = 11
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 9: FULL CALCULATION HISTORY                          -->
+        <!-- ========================================================= -->
+        <section id="view-history" class="view-section hidden max-w-4xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold">Calculation History & Tape</h2>
+              <p class="text-xs text-[var(--text-secondary)]">Searchable persistent calculation archive</p>
+            </div>
+            <button onclick="clearAllHistory()" class="px-3.5 py-1.5 rounded-lg calc-key-danger text-xs font-semibold">Clear History</button>
+          </div>
+
+          <div class="relative">
+            <input id="historySearchInput" type="text" oninput="renderHistoryLists()" placeholder="Search expressions or results..." class="w-full pl-10 pr-4 py-2.5 rounded-xl nova-card text-sm" />
+            <i data-lucide="search" class="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-3"></i>
+          </div>
+
+          <div id="fullHistoryList" class="space-y-2"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 10: SETTINGS & PRECISION                             -->
+        <!-- ========================================================= -->
+        <section id="view-settings" class="view-section hidden max-w-3xl mx-auto space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold">Engine Settings & Preferences</h2>
+            <p class="text-xs text-[var(--text-secondary)]">Customize numerical precision, number formatting, theme, and acoustic feedback</p>
+          </div>
+
+          <div class="nova-surface border rounded-2xl divide-y divide-[var(--border-subtle)]">
+            <!-- Theme -->
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-sm">Appearance Theme</div>
+                <div class="text-xs text-[var(--text-secondary)]">Switch between Pitch-Black Obsidian and Daylight Studio</div>
+              </div>
+              <button onclick="toggleTheme()" class="px-4 py-2 rounded-xl nova-card text-xs font-semibold hover:border-purple-400/50">Toggle Theme</button>
+            </div>
+
+            <!-- Default Angle Mode -->
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-sm">Default Angle Unit</div>
+                <div class="text-xs text-[var(--text-secondary)]">Persists DEG, RAD, or GRAD across sessions</div>
+              </div>
+              <select id="settingAngleMode" onchange="setAngleMode(this.value)" class="px-3 py-2 rounded-xl nova-card font-mono text-xs">
+                <option value="DEG">Degrees (DEG)</option>
+                <option value="RAD">Radians (RAD)</option>
+                <option value="GRAD">Gradians (GRAD)</option>
+              </select>
+            </div>
+
+            <!-- Decimal Precision -->
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-sm">Rounding Precision (Significant Digits)</div>
+                <div class="text-xs text-[var(--text-secondary)]">Controls floating-point display precision (2 – 12)</div>
+              </div>
+              <select id="settingPrecision" onchange="updatePrecision(this.value)" class="px-3 py-2 rounded-xl nova-card font-mono text-xs">
+                <option value="4">4 digits</option>
+                <option value="6">6 digits</option>
+                <option value="8">8 digits</option>
+                <option value="10" selected>10 digits (Default)</option>
+                <option value="12">12 digits</option>
+              </select>
+            </div>
+
+            <!-- Number Format -->
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-sm">Number Display Format</div>
+                <div class="text-xs text-[var(--text-secondary)]">Normal, Fixed decimal, Scientific, or Engineering (×10³ⁿ)</div>
+              </div>
+              <select id="settingFormat" onchange="setFormatMode(this.value)" class="px-3 py-2 rounded-xl nova-card font-mono text-xs">
+                <option value="NORM">NORM (Normal)</option>
+                <option value="FIX">FIX (Fixed)</option>
+                <option value="SCI">SCI (Scientific)</option>
+                <option value="ENG">ENG (Engineering)</option>
+              </select>
+            </div>
+
+            <!-- Sound Effects Toggle (Disabled by Default) -->
+            <div class="p-4 flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-sm">Tactile Key Click Sound</div>
+                <div class="text-xs text-[var(--text-secondary)]">Subtle synthesized mechanical key acoustic click (Off by default)</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input id="settingSoundToggle" type="checkbox" onchange="toggleSoundSetting(this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-purple-600"></div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT INSPECTOR PANEL (Recent, Favorites & Memory)        -->
+      <!-- ========================================================= -->
+      <aside class="w-full xl:w-80 nova-surface border-t xl:border-t-0 xl:border-l p-4 flex flex-col gap-4 shrink-0">
+        <!-- Panel Tabs -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl nova-card text-xs font-medium">
+          <button onclick="switchRightTab('recent')" data-rtab="recent" class="rtab-btn py-1.5 rounded-lg bg-purple-600 text-white">Recent</button>
+          <button onclick="switchRightTab('saved')" data-rtab="saved" class="rtab-btn py-1.5 rounded-lg text-[var(--text-secondary)]">Saved</button>
+          <button onclick="switchRightTab('memory')" data-rtab="memory" class="rtab-btn py-1.5 rounded-lg text-[var(--text-secondary)]">Memory</button>
+        </div>
+
+        <!-- Recent Calculations Feed -->
+        <div id="right-panel-recent" class="right-panel-content flex-1 flex flex-col gap-2 max-h-[460px] xl:max-h-[calc(100vh-11rem)] overflow-y-auto">
+          <div class="flex items-center justify-between text-[11px] text-[var(--text-secondary)] px-1">
+            <span>Recent Tape</span>
+            <button onclick="clearAllHistory()" class="hover:text-rose-400">Clear</button>
+          </div>
+          <div id="rightRecentList" class="space-y-2"></div>
+        </div>
+
+        <!-- Saved Favorites Feed -->
+        <div id="right-panel-saved" class="right-panel-content hidden flex-1 flex-col gap-2 max-h-[460px] xl:max-h-[calc(100vh-11rem)] overflow-y-auto">
+          <div class="text-[11px] text-[var(--text-secondary)] px-1">Starred Expressions</div>
+          <div id="rightSavedList" class="space-y-2"></div>
+        </div>
+
+        <!-- Memory Registers Inspector -->
+        <div id="right-panel-memory" class="right-panel-content hidden flex-1 flex-col gap-2">
+          <div class="flex items-center justify-between text-[11px] text-[var(--text-secondary)] px-1">
+            <span>Active Registers</span>
+            <button onclick="resetAllRegisters()" class="hover:text-rose-400">Zero All</button>
+          </div>
+          <div id="rightMemoryGrid" class="space-y-1.5 font-mono text-xs"></div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="novaToast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl nova-glass border border-purple-500/40 shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="novaToastMsg">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ARCHITECTURE: ENGINE, 3D HERO, MODULES & UI CONTROLLER     -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. PURE SCIENTIFIC MATHEMATICAL ENGINE (Zero eval/Function)
+       ===================================================================== */
+    const NovaMathEngine = (() => {
+      // Clean floating point noise (e.g., sin(30 deg) -> 0.5, 0.1+0.2 -> 0.3)
+      function cleanFloat(num, precision = 12) {
+        if (typeof num !== 'number' || !isFinite(num)) return num;
+        if (Math.abs(num) < 1e-13) return 0;
+        return Number(parseFloat(num.toPrecision(precision)));
+      }
+
+      // Convert input angle to radians based on DEG / RAD / GRAD
+      function toRadians(val, angleMode) {
+        if (angleMode === 'DEG') return (val * Math.PI) / 180;
+        if (angleMode === 'GRAD') return (val * Math.PI) / 200;
+        return val;
+      }
+
+      // Convert radians back to target angle mode for inverse trig
+      function fromRadians(rad, angleMode) {
+        if (angleMode === 'DEG') return (rad * 180) / Math.PI;
+        if (angleMode === 'GRAD') return (rad * 200) / Math.PI;
+        return rad;
+      }
+
+      // Combinations & Permutations
+      function nPr(n, r) {
+        n = Math.round(n); r = Math.round(r);
+        if (n < 0 || r < 0 || r > n) throw new Error('Domain Error in nPr');
+        let res = 1;
+        for (let i = 0; i < r; i++) res *= (n - i);
+        return res;
+      }
+
+      function nCr(n, r) {
+        n = Math.round(n); r = Math.round(r);
+        if (n < 0 || r < 0 || r > n) throw new Error('Domain Error in nCr');
+        return nPr(n, r) / math.factorial(r);
+      }
+
+      // Evaluate expression safely using Math.js with custom scope
+      function evaluate(rawExpr, state) {
+        if (!rawExpr || !rawExpr.trim()) return { value: 0, formatted: '0', fraction: null };
+
+        let expr = rawExpr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/π/g, 'pi')
+          .replace(/√\(/g, 'sqrt(')
+          .replace(/√(\d+(\.\d+)?)/g, 'sqrt($1)')
+          .replace(/∛\(/g, 'cbrt(')
+          .replace(/∛(\d+(\.\d+)?)/g, 'cbrt($1)')
+          .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+        // Auto-close unclosed parentheses safely
+        const openCount = (expr.match(/\(/g) || []).length;
+        const closeCount = (expr.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          expr += ')'.repeat(openCount - closeCount);
+        }
+
+        const angleMode = state.angleMode || 'DEG';
+
+        // Custom mathematical scope honoring DEG/RAD/GRAD and 991MS functions
+        const scope = {
+          Ans: state.ans ?? 0,
+          M: state.registers.M ?? 0,
+          A: state.registers.A ?? 0,
+          B: state.registers.B ?? 0,
+          C: state.registers.C ?? 0,
+          D: state.registers.D ?? 0,
+          E: state.registers.E ?? 0,
+          F: state.registers.F ?? 0,
+          X: state.registers.X ?? 0,
+          Y: state.registers.Y ?? 0,
+          pi: Math.PI,
+          e: Math.E,
+          sin: (x) => cleanFloat(Math.sin(toRadians(x, angleMode))),
+          cos: (x) => cleanFloat(Math.cos(toRadians(x, angleMode))),
+          tan: (x) => {
+            const radians = toRadians(x, angleMode);
+            if (Math.abs(Math.cos(radians)) < 1e-12) throw new Error('Math Error (Undefined tan)');
+            return cleanFloat(Math.tan(radians));
+          },
+          asin: (x) => {
+            if (x < -1 || x > 1) throw new Error('Domain Error');
+            return cleanFloat(fromRadians(Math.asin(x), angleMode));
+          },
+          acos: (x) => {
+            if (x < -1 || x > 1) throw new Error('Domain Error');
+            return cleanFloat(fromRadians(Math.acos(x), angleMode));
+          },
+          atan: (x) => cleanFloat(fromRadians(Math.atan(x), angleMode)),
+          sinh: (x) => cleanFloat(Math.sinh(x)),
+          cosh: (x) => cleanFloat(Math.cosh(x)),
+          tanh: (x) => cleanFloat(Math.tanh(x)),
+          asinh: (x) => cleanFloat(Math.asinh(x)),
+          acosh: (x) => {
+            if (x < 1) throw new Error('Domain Error');
+            return cleanFloat(Math.acosh(x));
+          },
+          atanh: (x) => {
+            if (x <= -1 || x >= 1) throw new Error('Domain Error');
+            return cleanFloat(Math.atanh(x));
+          },
+          log: (x, base) => {
+            if (x <= 0) throw new Error('Domain Error');
+            if (base !== undefined) return cleanFloat(Math.log(x) / Math.log(base));
+            return cleanFloat(Math.log10(x));
+          },
+          ln: (x) => {
+            if (x <= 0) throw new Error('Domain Error');
+            return cleanFloat(Math.log(x));
+          },
+          sqrt: (x) => {
+            if (x < 0) throw new Error('Domain Error');
+            return cleanFloat(Math.sqrt(x));
+          },
+          cbrt: (x) => cleanFloat(Math.cbrt(x)),
+          nthRoot: (x, n) => cleanFloat(math.nthRoot(x, n)),
+          abs: (x) => Math.abs(x),
+          nPr: (n, r) => nPr(n, r),
+          nCr: (n, r) => nCr(n, r),
+          Pol: (x, y) => {
+            const r = Math.hypot(x, y);
+            const theta = fromRadians(Math.atan2(y, x), angleMode);
+            return `r=${cleanFloat(r, 6)}, θ=${cleanFloat(theta, 6)}`;
+          },
+          Rec: (r, theta) => {
+            const rad = toRadians(theta, angleMode);
+            const x = r * Math.cos(rad);
+            const y = r * Math.sin(rad);
+            return `x=${cleanFloat(x, 6)}, y=${cleanFloat(y, 6)}`;
+          },
+          Rnd: (x) => Math.round(x * 1e10) / 1e10,
+          Ran: () => Number(Math.random().toFixed(6))
+        };
+
+        const rawResult = math.evaluate(expr, scope);
+
+        if (typeof rawResult === 'string') {
+          return { value: rawResult, formatted: rawResult, fraction: null };
+        }
+
+        if (typeof rawResult === 'number') {
+          if (!isFinite(rawResult)) {
+            throw new Error('Math Error (Division by Zero)');
+          }
+          const cleaned = cleanFloat(rawResult, state.precision || 10);
+          const formatted = formatNumber(cleaned, state.formatMode || 'NORM', state.precision || 10);
+          const fraction = toFractionString(cleaned);
+          return { value: cleaned, formatted, fraction };
+        }
+
+        return { value: String(rawResult), formatted: String(rawResult), fraction: null };
+      }
+
+      function formatNumber(num, formatMode, precision) {
+        if (typeof num !== 'number' || !isFinite(num)) return String(num);
+        if (num === 0) return '0';
+
+        if (formatMode === 'FIX') {
+          return num.toFixed(Math.min(precision, 8));
+        }
+        if (formatMode === 'SCI') {
+          return num.toExponential(Math.min(precision - 1, 8)).replace('e+', ' × 10^').replace('e', ' × 10^');
+        }
+        if (formatMode === 'ENG') {
+          const exp = Math.floor(Math.log10(Math.abs(num)));
+          const engExp = Math.floor(exp / 3) * 3;
+          const mantissa = cleanFloat(num / Math.pow(10, engExp), precision);
+          return `${mantissa} × 10^${engExp}`;
+        }
+
+        // NORM mode: use scientific notation only for extreme magnitudes
+        if (Math.abs(num) >= 1e12 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+          return num.toExponential(8).replace('e+', ' × 10^').replace('e', ' × 10^');
+        }
+        return String(num);
+      }
+
+      // Rational fraction approximation for display helper
+      function toFractionString(num) {
+        if (typeof num !== 'number' || !isFinite(num) || Number.isInteger(num)) return null;
+        if (Math.abs(num) > 10000) return null;
+        try {
+          const f = math.fraction(num);
+          if (f.d > 1 && f.d <= 1000) {
+            const sign = f.s < 0 ? '-' : '';
+            if (f.n > f.d) {
+              const whole = Math.floor(f.n / f.d);
+              const rem = f.n % f.d;
+              return `${sign}${f.n}/${f.d} (${sign}${whole} ⌟ ${rem}/${f.d})`;
+            }
+            return `${sign}${f.n}/${f.d}`;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      // Shared evaluator for graphing/calculus: every mode uses the same angle convention.
+      function evaluateAtX(rawExpr, x, angleMode = 'DEG') {
+        const scope = {
+          x, pi: Math.PI, e: Math.E,
+          sin: v => Math.sin(toRadians(v, angleMode)),
+          cos: v => Math.cos(toRadians(v, angleMode)),
+          tan: v => {
+            const r = toRadians(v, angleMode);
+            if (Math.abs(Math.cos(r)) < 1e-12) throw new Error('Undefined tangent at this angle');
+            return Math.tan(r);
+          },
+          asin: v => fromRadians(Math.asin(v), angleMode),
+          acos: v => fromRadians(Math.acos(v), angleMode),
+          atan: v => fromRadians(Math.atan(v), angleMode),
+          sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+          asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh
+        };
+        const value = math.evaluate(rawExpr, scope);
+        if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('Expression did not produce a finite real number');
+        return value;
+      }
+
+      return { evaluate, cleanFloat, formatNumber, toFractionString, evaluateAtX };
+    })();
+
+    /* =====================================================================
+       2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'nova_calc_state_v1';
+
+    let appState = {
+      currentView: 'overview',
+      calcSubMode: 'scientific',
+      angleMode: 'DEG',
+      formatMode: 'NORM',
+      precision: 10,
+      theme: 'dark',
+      soundEnabled: false,
+      shift: false,
+      alpha: false,
+      hyp: false,
+      stoMode: false,
+      showFractionResult: false,
+      ans: 0,
+      lastResult: 0,
+      registers: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0 },
+      history: [],
+      graphFunctions: [
+        { id: 1, expr: 'sin(x)', color: '#79E8ED', active: true },
+        { id: 2, expr: '0.2 * x^2 - 2', color: '#A855F7', active: true }
+      ],
+      statsData: [14, 18, 21, 21, 25, 30, 34]
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          appState = { ...appState, ...saved, shift: false, alpha: false, hyp: false, stoMode: false };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        const persistable = {
+          angleMode: appState.angleMode,
+          formatMode: appState.formatMode,
+          precision: appState.precision,
+          theme: appState.theme,
+          soundEnabled: appState.soundEnabled,
+          ans: appState.ans,
+          registers: appState.registers,
+          history: appState.history.slice(0, 100),
+          graphFunctions: appState.graphFunctions,
+          statsData: appState.statsData
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+      } catch (e) {
+        console.warn('Could not persist state:', e);
+      }
+    }
+
+    /* =====================================================================
+       3. WEB AUDIO SYNTHESIZED TACTILE KEY SOUND (Optional, Off by Default)
+       ===================================================================== */
+    let audioCtx = null;
+    function playKeySound(freq = 520) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.035);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.035);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       4. THREE.JS 3D FLOATING PASTEL ABSTRACT SCULPTURE (HERO SECTION)
+       ===================================================================== */
+    function initHero3D() {
+      const container = document.getElementById('hero3dContainer');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 280;
+
+      const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      camera.position.set(0, 0, 10.5);
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Studio Lighting for Glossy Pastel Iridescence
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+
+      const cyanLight = new THREE.PointLight(0x79E8ED, 2.2, 25);
+      cyanLight.position.set(-5, 4, 6);
+      scene.add(cyanLight);
+
+      const purpleLight = new THREE.PointLight(0xA855F7, 2.4, 25);
+      purpleLight.position.set(5, -3, 6);
+      scene.add(purpleLight);
+
+      const topLight = new THREE.DirectionalLight(0xFFFFFF, 1.1);
+      topLight.position.set(0, 8, 5);
+      scene.add(topLight);
+
+      const sculptureGroup = new THREE.Group();
+      scene.add(sculptureGroup);
+
+      // Create glossy gradient-like physical materials
+      const matCyan = new THREE.MeshPhysicalMaterial({
+        color: 0x8CEFF3,
+        emissive: 0x133840,
+        roughness: 0.18,
+        metalness: 0.08,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12
+      });
+
+      const matLavender = new THREE.MeshPhysicalMaterial({
+        color: 0xB9A7FF,
+        emissive: 0x22164A,
+        roughness: 0.18,
+        metalness: 0.08,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12
+      });
+
+      const matViolet = new THREE.MeshPhysicalMaterial({
+        color: 0x9333EA,
+        emissive: 0x280B47,
+        roughness: 0.16,
+        metalness: 0.1,
+        clearcoat: 0.95,
+        clearcoatRoughness: 0.1
+      });
+
+      // Left Cluster: 3 Stacked Smooth Pebble Discs (matching reference image)
+      const discGeo = new THREE.SphereGeometry(1.15, 48, 32);
+      discGeo.scale(1.05, 1.05, 0.44);
+
+      const disc1 = new THREE.Mesh(discGeo, matCyan);
+      disc1.position.set(-2.3, 0.55, 0.2);
+      disc1.rotation.set(0.35, 0.55, -0.35);
+
+      const disc2 = new THREE.Mesh(discGeo, matLavender);
+      disc2.position.set(-1.35, -0.1, 0.0);
+      disc2.rotation.set(0.35, 0.55, -0.35);
+
+      const disc3 = new THREE.Mesh(discGeo, matViolet);
+      disc3.position.set(-0.4, -0.75, -0.2);
+      disc3.rotation.set(0.35, 0.55, -0.35);
+
+      sculptureGroup.add(disc1, disc2, disc3);
+
+      // Right Cluster: 7-Petal Rounded Pastel Asterisk Sculpture
+      const starGroup = new THREE.Group();
+      starGroup.position.set(1.85, 0.35, 0.1);
+      starGroup.rotation.set(-0.2, -0.35, 0.15);
+
+      const petalGeo = new THREE.SphereGeometry(0.46, 32, 24);
+      petalGeo.scale(0.85, 2.35, 0.55);
+
+      const petalMaterials = [matCyan, matCyan, matLavender, matViolet, matViolet, matLavender, matCyan];
+      const numPetals = 7;
+      for (let i = 0; i < numPetals; i++) {
+        const angle = (i / numPetals) * Math.PI * 2;
+        const petal = new THREE.Mesh(petalGeo, petalMaterials[i % petalMaterials.length]);
+        petal.position.set(Math.cos(angle) * 0.85, Math.sin(angle) * 0.85, 0);
+        petal.rotation.z = angle - Math.PI / 2;
+        starGroup.add(petal);
+      }
+      // Smooth center hub
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), matLavender);
+      hub.scale.set(1, 1, 0.55);
+      starGroup.add(hub);
+
+      sculptureGroup.add(starGroup);
+
+      // Mouse drag interaction
+      let isDragging = false;
+      let prevMouse = { x: 0, y: 0 };
+      let targetRot = { x: 0, y: 0 };
+
+      container.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        targetRot.y += dx * 0.008;
+        targetRot.x += dy * 0.008;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        disc1.position.y = 0.55 + Math.sin(t * 1.4) * 0.09;
+        disc2.position.y = -0.1 + Math.sin(t * 1.4 + 0.8) * 0.09;
+        disc3.position.y = -0.75 + Math.sin(t * 1.4 + 1.6) * 0.09;
+
+        starGroup.rotation.z = 0.15 + Math.sin(t * 0.8) * 0.14;
+        starGroup.position.y = 0.35 + Math.cos(t * 1.2) * 0.1;
+
+        sculptureGroup.rotation.y += (targetRot.y - sculptureGroup.rotation.y) * 0.08;
+        sculptureGroup.rotation.x += (targetRot.x - sculptureGroup.rotation.x) * 0.08;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    /* =====================================================================
+       5. NAVIGATION & WORKSPACE ROUTING
+       ===================================================================== */
+    function navigateTo(viewId) {
+      playKeySound(600);
+      appState.currentView = viewId;
+
+      // Handle Standard vs Scientific sub-view
+      const targetSectionId = (viewId === 'standard' || viewId === 'scientific') ? 'scientific' : viewId;
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`view-${targetSectionId}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      if (viewId === 'standard') {
+        switchCalcLayout('standard');
+      } else if (viewId === 'scientific') {
+        switchCalcLayout('scientific');
+      }
+
+      // Highlight Sidebar Items
+      document.querySelectorAll('.sidebar-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === viewId;
+        btn.classList.toggle('bg-purple-600/20', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border', isActive);
+        btn.classList.toggle('border-purple-500/35', isActive);
+        if (!isActive) btn.classList.add('text-[var(--text-secondary)]');
+        else btn.classList.remove('text-[var(--text-secondary)]');
+      });
+
+      // Highlight Header Pills
+      document.querySelectorAll('.nav-pill').forEach(pill => {
+        const isActive = pill.getAttribute('data-nav-pill') === viewId;
+        pill.classList.toggle('bg-purple-600', isActive);
+        pill.classList.toggle('text-white', isActive);
+      });
+
+      // Trigger view-specific renders
+      if (viewId === 'graphing') {
+        setTimeout(renderGraph, 50);
+      } else if (viewId === 'history') {
+        renderHistoryLists();
+      } else if (viewId === 'statistics') {
+        renderStatsView();
+      }
+
+      // Close mobile drawer if open
+      toggleMobileSidebar(false);
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+      if (nextState) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchCalcLayout(mode) {
+      appState.calcSubMode = mode;
+      const sciPad = document.getElementById('scientificKeypadContainer');
+      const stdPad = document.getElementById('standardKeypadContainer');
+      const btnSci = document.getElementById('btnModeSci');
+      const btnStd = document.getElementById('btnModeStd');
+      const title = document.getElementById('calcWorkspaceTitle');
+      const sub = document.getElementById('calcWorkspaceSubtitle');
+
+      if (mode === 'standard') {
+        sciPad.classList.add('hidden');
+        stdPad.classList.remove('hidden');
+        btnStd.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-600 text-white';
+        btnSci.className = 'px-3 py-1.5 rounded-lg text-xs font-medium nova-card';
+        title.textContent = 'Standard Calculator';
+        sub.textContent = 'Streamlined arithmetic & percentage workspace';
+      } else {
+        stdPad.classList.add('hidden');
+        sciPad.classList.remove('hidden');
+        btnSci.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-600 text-white';
+        btnStd.className = 'px-3 py-1.5 rounded-lg text-xs font-medium nova-card';
+        title.textContent = 'Scientific Calculator';
+        sub.textContent = 'Full 991MS-inspired multi-layer expression engine';
+      }
+    }
+
+    /* =====================================================================
+       6. SCIENTIFIC CALCULATOR KEYPAD & INTERACTION LOGIC
+       ===================================================================== */
+    const exprInput = () => document.getElementById('calcExpressionInput');
+
+    function updateIndicators() {
+      const setGlow = (id, active, activeClass) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (active) {
+          el.className = `px-2 py-0.5 rounded font-bold transition-all ${activeClass}`;
+        } else {
+          el.className = 'px-2 py-0.5 rounded bg-white/5 text-zinc-500 border border-white/10 font-bold transition-all';
+        }
+      };
+
+      setGlow('ind-shift', appState.shift, 'bg-amber-500 text-black shadow-sm shadow-amber-500/50');
+      setGlow('ind-alpha', appState.alpha, 'bg-purple-500 text-white shadow-sm shadow-purple-500/50');
+      setGlow('ind-hyp', appState.hyp, 'bg-cyan-400 text-black shadow-sm shadow-cyan-400/50');
+      setGlow('ind-sto', appState.stoMode, 'bg-pink-500 text-white shadow-sm shadow-pink-500/50');
+
+      document.getElementById('ind-angle').textContent = appState.angleMode;
+      document.getElementById('quickAngleBtn').textContent = appState.angleMode;
+      document.getElementById('ind-format').textContent = appState.formatMode;
+
+      const hasMem = Math.abs(appState.registers.M) > 0;
+      document.getElementById('ind-mem').classList.toggle('hidden', !hasMem);
+
+      // Update variable strip
+      Object.keys(appState.registers).forEach(k => {
+        const el = document.getElementById(`mem-val-${k}`);
+        if (el) el.textContent = NovaMathEngine.cleanFloat(appState.registers[k], 5);
+      });
+      document.getElementById('sidebarAnsPreview').textContent = appState.ans;
+    }
+
+    function resetModifiers() {
+      appState.shift = false;
+      appState.alpha = false;
+      appState.hyp = false;
+      updateIndicators();
+    }
+
+    function toggleShift() {
+      playKeySound(660);
+      appState.shift = !appState.shift;
+      if (appState.shift) appState.alpha = false;
+      updateIndicators();
+    }
+
+    function toggleAlpha() {
+      playKeySound(660);
+      appState.alpha = !appState.alpha;
+      if (appState.alpha) appState.shift = false;
+      updateIndicators();
+    }
+
+    function cycleAngleMode() {
+      playKeySound(580);
+      const order = ['DEG', 'RAD', 'GRAD'];
+      appState.angleMode = order[(order.indexOf(appState.angleMode) + 1) % order.length];
+      document.getElementById('settingAngleMode').value = appState.angleMode;
+      updateIndicators();
+      saveState();
+      livePreviewResult();
+      if (appState.currentView === 'graphing') renderGraph();
+    }
+
+    function setAngleMode(mode) {
+      appState.angleMode = mode;
+      updateIndicators();
+      saveState();
+      livePreviewResult();
+      if (appState.currentView === 'graphing') renderGraph();
+    }
+
+    function cycleFormatMode() {
+      playKeySound(580);
+      const order = ['NORM', 'FIX', 'SCI', 'ENG'];
+      appState.formatMode = order[(order.indexOf(appState.formatMode) + 1) % order.length];
+      document.getElementById('settingFormat').value = appState.formatMode;
+      updateIndicators();
+      saveState();
+      evaluateExpression(false);
+    }
+
+    function setFormatMode(mode) {
+      appState.formatMode = mode;
+      updateIndicators();
+      saveState();
+    }
+
+    function appendToken(token) {
+      playKeySound(500);
+      const input = exprInput();
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      const val = input.value;
+
+      // Continuous calculation: if user just hit '=' and types an operator, prepend Ans
+      if (appState.justEvaluated && ['+', '-', '×', '÷', '^', '%'].includes(token)) {
+        input.value = 'Ans' + token;
+        appState.justEvaluated = false;
+        input.focus();
+        livePreviewResult();
+        return;
+      }
+      if (appState.justEvaluated && /^[0-9.]$/.test(token)) {
+        input.value = token;
+        appState.justEvaluated = false;
+        input.focus();
+        livePreviewResult();
+        return;
+      }
+
+      appState.justEvaluated = false;
+      input.value = val.slice(0, start) + token + val.slice(end);
+      const nextPos = start + token.length;
+      input.setSelectionRange(nextPos, nextPos);
+      input.focus();
+      livePreviewResult();
+    }
+
+    function insertVariable(varName) {
+      if (appState.stoMode) {
+        // Store current result into selected register
+        evaluateExpression(false);
+        const numVal = typeof appState.lastResult === 'number' ? appState.lastResult : 0;
+        appState.registers[varName] = numVal;
+        appState.stoMode = false;
+        updateIndicators();
+        renderRightMemory();
+        saveState();
+        showToast(`Stored ${numVal} → Register ${varName}`);
+        return;
+      }
+      appendToken(varName);
+    }
+
+    function handleSciKey(key) {
+      playKeySound(540);
+      const s = appState.shift;
+      const a = appState.alpha;
+      const h = appState.hyp;
+
+      // ALPHA Variable Assignments (Casio 991MS Mapping)
+      if (a) {
+        const alphaMap = {
+          neg: 'A',
+          dms: 'B',
+          hyp: 'C',
+          sin: 'D',
+          cos: 'E',
+          tan: 'F',
+          rparen: 'X',
+          comma: 'Y',
+          mplus: 'M',
+          ln: 'e'
+        };
+        if (alphaMap[key]) {
+          resetModifiers();
+          if (appState.stoMode && alphaMap[key] !== 'e') {
+            insertVariable(alphaMap[key]);
+          } else {
+            appendToken(alphaMap[key]);
+          }
+          return;
+        }
+      }
+
+      // If STO mode is active and user presses A-F, X, Y, M keys directly
+      if (appState.stoMode) {
+        const stoKeys = { neg: 'A', dms: 'B', hyp: 'C', sin: 'D', cos: 'E', tan: 'F', rparen: 'X', comma: 'Y', mplus: 'M' };
+        if (stoKeys[key]) {
+          insertVariable(stoKeys[key]);
+          return;
+        }
+      }
+
+      switch (key) {
+        case 'calc':
+          resetModifiers();
+          if (s) navigateTo('solver');
+          else evaluateExpression(true);
+          break;
+        case 'integral':
+          resetModifiers();
+          navigateTo('solver');
+          switchSolverTab('calculus');
+          break;
+        case 'nPr':
+          resetModifiers();
+          appendToken(s ? 'nCr(' : 'nPr(');
+          break;
+        case 'pol':
+          resetModifiers();
+          appendToken(s ? 'Rec(' : 'Pol(');
+          break;
+        case 'inv':
+          resetModifiers();
+          appendToken(s ? '!' : '^(-1)');
+          break;
+        case 'const':
+          resetModifiers();
+          if (s) navigateTo('converter');
+          else appendToken('π');
+          break;
+        case 'frac':
+          resetModifiers();
+          toggleFractionDisplay();
+          break;
+        case 'sqrt':
+          resetModifiers();
+          appendToken(s ? '∛(' : '√(');
+          break;
+        case 'sq':
+          resetModifiers();
+          appendToken(s ? '^3' : '^2');
+          break;
+        case 'pow':
+          resetModifiers();
+          appendToken(s ? 'nthRoot(' : '^');
+          break;
+        case 'log':
+          resetModifiers();
+          appendToken(s ? '10^(' : 'log(');
+          break;
+        case 'ln':
+          resetModifiers();
+          appendToken(s ? 'e^(' : 'ln(');
+          break;
+        case 'neg':
+          resetModifiers();
+          appendToken('-');
+          break;
+        case 'dms':
+          resetModifiers();
+          appendToken('°');
+          break;
+        case 'hyp':
+          appState.hyp = !appState.hyp;
+          appState.shift = false;
+          appState.alpha = false;
+          updateIndicators();
+          break;
+        case 'sin':
+          if (h && s) appendToken('asinh(');
+          else if (h) appendToken('sinh(');
+          else if (s) appendToken('asin(');
+          else appendToken('sin(');
+          resetModifiers();
+          break;
+        case 'cos':
+          if (h && s) appendToken('acosh(');
+          else if (h) appendToken('cosh(');
+          else if (s) appendToken('acos(');
+          else appendToken('cos(');
+          resetModifiers();
+          break;
+        case 'tan':
+          if (h && s) appendToken('atanh(');
+          else if (h) appendToken('tanh(');
+          else if (s) appendToken('atan(');
+          else appendToken('tan(');
+          resetModifiers();
+          break;
+        case 'rcl':
+          if (s) {
+            appState.stoMode = !appState.stoMode;
+            resetModifiers();
+            showToast('STO Mode: Click A–F, X, Y, or M to store result');
+          } else {
+            resetModifiers();
+            switchRightTab('memory');
+            showToast('Memory Registers displayed on right panel');
+          }
+          break;
+        case 'eng':
+          resetModifiers();
+          cycleFormatMode();
+          break;
+        case 'lparen':
+          resetModifiers();
+          appendToken(s ? 'abs(' : '(');
+          break;
+        case 'rparen':
+          resetModifiers();
+          appendToken(')');
+          break;
+        case 'comma':
+          resetModifiers();
+          appendToken(',');
+          break;
+        case 'mplus':
+          evaluateExpression(false);
+          if (typeof appState.lastResult === 'number') {
+            if (s) {
+              appState.registers.M = NovaMathEngine.cleanFloat(appState.registers.M - appState.lastResult);
+              showToast(`M− (${appState.lastResult}) → M = ${appState.registers.M}`);
+            } else {
+              appState.registers.M = NovaMathEngine.cleanFloat(appState.registers.M + appState.lastResult);
+              showToast(`M+ (${appState.lastResult}) → M = ${appState.registers.M}`);
+            }
+          }
+          resetModifiers();
+          renderRightMemory();
+          saveState();
+          break;
+      }
+    }
+
+    function handleZeroKey() {
+      if (appState.shift) {
+        resetModifiers();
+        appendToken('Rnd(');
+      } else {
+        appendToken('0');
+      }
+    }
+
+    function handleDotKey() {
+      if (appState.shift) {
+        resetModifiers();
+        const r = Number(Math.random().toFixed(6));
+        appendToken(String(r));
+      } else {
+        appendToken('.');
+      }
+    }
+
+    function handleExpKey() {
+      if (appState.shift) {
+        resetModifiers();
+        appendToken('π');
+      } else {
+        appendToken('×10^');
+      }
+    }
+
+    function handleAnsKey() {
+      if (appState.shift) {
+        resetModifiers();
+        cycleAngleMode();
+      } else {
+        appendToken('Ans');
+      }
+    }
+
+    function handleEqualsKey() {
+      if (appState.shift) {
+        resetModifiers();
+        appendToken('%');
+      } else {
+        evaluateExpression(true);
+      }
+    }
+
+    function toggleSignExpression() {
+      const input = exprInput();
+      if (!input.value) return;
+      if (input.value.startsWith('-')) input.value = input.value.slice(1);
+      else input.value = '-' + input.value;
+      livePreviewResult();
+    }
+
+    function moveCursor(delta) {
+      playKeySound(450);
+      const input = exprInput();
+      input.focus();
+      const pos = Math.max(0, Math.min(input.value.length, (input.selectionStart || 0) + delta));
+      input.setSelectionRange(pos, pos);
+    }
+
+    function backspaceExpression() {
+      playKeySound(420);
+      const input = exprInput();
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      if (start !== end) {
+        input.value = input.value.slice(0, start) + input.value.slice(end);
+        input.setSelectionRange(start, start);
+      } else if (start > 0) {
+        input.value = input.value.slice(0, start - 1) + input.value.slice(start);
+        input.setSelectionRange(start - 1, start - 1);
+      }
+      livePreviewResult();
+    }
+
+    function clearExpression() {
+      playKeySound(380);
+      exprInput().value = '';
+      appState.justEvaluated = false;
+      appState.showFractionResult = false;
+      document.getElementById('calcResultDisplay').textContent = '0';
+      document.getElementById('calcSecondaryInfo').textContent = `Ans = ${appState.ans}`;
+    }
+
+    function clearAllMemoryAndDisplay() {
+      clearExpression();
+      resetAllRegisters();
+      showToast('All registers & display reset');
+    }
+
+    function livePreviewResult() {
+      const expr = exprInput().value;
+      if (!expr.trim()) {
+        document.getElementById('calcResultDisplay').textContent = '0';
+        return;
+      }
+      try {
+        const res = NovaMathEngine.evaluate(expr, appState);
+        document.getElementById('calcResultDisplay').textContent = res.formatted;
+        document.getElementById('calcSecondaryInfo').textContent = res.fraction
+          ? `Fraction: ${res.fraction}`
+          : `Ans = ${appState.ans}`;
+      } catch (e) {
+        // Do not flash errors mid-typing
+      }
+    }
+
+    function evaluateExpression(saveToHistory = true) {
+      playKeySound(740);
+      const expr = exprInput().value.trim();
+      if (!expr) return;
+
+      try {
+        const res = NovaMathEngine.evaluate(expr, appState);
+        document.getElementById('calcResultDisplay').textContent = res.formatted;
+        document.getElementById('calcSecondaryInfo').textContent = res.fraction
+          ? `Exact Fraction: ${res.fraction}`
+          : `${appState.angleMode} • ${appState.formatMode}`;
+
+        if (typeof res.value === 'number') {
+          appState.ans = res.value;
+          appState.lastResult = res.value;
+        }
+        appState.justEvaluated = true;
+        updateIndicators();
+
+        if (saveToHistory) {
+          addHistoryEntry(expr, res.formatted, res.value);
+        }
+      } catch (err) {
+        document.getElementById('calcResultDisplay').textContent = err.message || 'Syntax Error';
+        document.getElementById('calcSecondaryInfo').textContent = 'Check brackets or domain';
+      }
+    }
+
+    function toggleFractionDisplay() {
+      const frac = NovaMathEngine.toFractionString(appState.lastResult);
+      if (!frac) {
+        showToast('No simple fraction representation available');
+        return;
+      }
+      appState.showFractionResult = !appState.showFractionResult;
+      document.getElementById('calcResultDisplay').textContent = appState.showFractionResult
+        ? frac.split(' (')[0]
+        : NovaMathEngine.formatNumber(appState.lastResult, appState.formatMode, appState.precision);
+    }
+
+    function copyResult() {
+      const text = document.getElementById('calcResultDisplay').textContent;
+      navigator.clipboard?.writeText(text);
+      showToast(`Copied: ${text}`);
+    }
+
+    /* =====================================================================
+       7. HISTORY, FAVORITES & RIGHT INSPECTOR PANEL
+       ===================================================================== */
+    function addHistoryEntry(expr, formatted, rawValue) {
+      const entry = {
+        id: Date.now(),
+        expr,
+        result: formatted,
+        rawValue,
+        favorite: false,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      appState.history.unshift(entry);
+      if (appState.history.length > 100) appState.history.pop();
+      saveState();
+      renderHistoryLists();
+    }
+
+    function toggleFavoriteHistory(id) {
+      const item = appState.history.find(h => h.id === id);
+      if (item) {
+        item.favorite = !item.favorite;
+        saveState();
+        renderHistoryLists();
+      }
+    }
+
+    function recallHistoryItem(expr) {
+      navigateTo('scientific');
+      exprInput().value = expr;
+      livePreviewResult();
+    }
+
+    function clearAllHistory() {
+      appState.history = [];
+      saveState();
+      renderHistoryLists();
+      showToast('Calculation history cleared');
+    }
+
+    function resetAllRegisters() {
+      Object.keys(appState.registers).forEach(k => appState.registers[k] = 0);
+      appState.ans = 0;
+      updateIndicators();
+      renderRightMemory();
+      saveState();
+    }
+
+    function renderHistoryLists() {
+      const badge = document.getElementById('sidebarHistoryBadge');
+      if (badge) badge.textContent = appState.history.length;
+
+      const rightRecent = document.getElementById('rightRecentList');
+      const rightSaved = document.getElementById('rightSavedList');
+      const fullList = document.getElementById('fullHistoryList');
+      const query = (document.getElementById('historySearchInput')?.value || '').toLowerCase();
+
+      const createCardHTML = (item) => `
+        <div class="p-3 rounded-xl nova-card hover:border-purple-500/40 transition group">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
+            <span class="truncate cursor-pointer hover:text-white" onclick="recallHistoryItem('${item.expr.replace(/'/g, "\\'")}')">${item.expr}</span>
+            <button onclick="toggleFavoriteHistory(${item.id})" class="${item.favorite ? 'text-amber-400' : 'text-zinc-500 hover:text-amber-300'}" title="Save Favorite">
+              ★
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <span onclick="recallHistoryItem('${item.result.replace(/'/g, "\\'")}')" class="font-display font-bold text-sm text-[#79E8ED] cursor-pointer truncate">${item.result}</span>
+            <span class="text-[10px] text-[var(--text-secondary)]">${item.timestamp}</span>
+          </div>
+        </div>
+      `;
+
+      if (rightRecent) {
+        rightRecent.innerHTML = appState.history.length
+          ? appState.history.slice(0, 20).map(createCardHTML).join('')
+          : `<div class="text-xs text-[var(--text-secondary)] text-center py-8">No calculations yet.</div>`;
+      }
+
+      const savedItems = appState.history.filter(h => h.favorite);
+      if (rightSaved) {
+        rightSaved.innerHTML = savedItems.length
+          ? savedItems.map(createCardHTML).join('')
+          : `<div class="text-xs text-[var(--text-secondary)] text-center py-8">Click ★ on any calculation to save it here.</div>`;
+      }
+
+      if (fullList) {
+        const filtered = appState.history.filter(h =>
+          h.expr.toLowerCase().includes(query) || String(h.result).toLowerCase().includes(query)
+        );
+        fullList.innerHTML = filtered.length
+          ? filtered.map(createCardHTML).join('')
+          : `<div class="text-xs text-[var(--text-secondary)] text-center py-10 nova-card rounded-2xl">No matching calculation records found.</div>`;
+      }
+    }
+
+    function renderRightMemory() {
+      const grid = document.getElementById('rightMemoryGrid');
+      if (!grid) return;
+      const entries = [['Ans', appState.ans], ...Object.entries(appState.registers)];
+      grid.innerHTML = entries.map(([k, v]) => `
+        <div onclick="appendToken('${k}')" class="flex items-center justify-between p-2.5 rounded-xl nova-card hover:border-cyan-400/50 cursor-pointer">
+          <span class="font-bold text-purple-400">${k}</span>
+          <span class="text-cyan-300">${NovaMathEngine.cleanFloat(v, 8)}</span>
+        </div>
+      `).join('');
+    }
+
+    function switchRightTab(tabName) {
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-rtab') === tabName;
+        btn.className = active
+          ? 'rtab-btn py-1.5 rounded-lg bg-purple-600 text-white'
+          : 'rtab-btn py-1.5 rounded-lg text-[var(--text-secondary)]';
+      });
+      document.querySelectorAll('.right-panel-content').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`right-panel-${tabName}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('flex');
+      }
+    }
+
+    /* =====================================================================
+       8. GRAPHING CALCULATOR MODULE (PLOTLY.JS)
+       ===================================================================== */
+    const GRAPH_PALETTE = ['#79E8ED', '#A855F7', '#F472B6', '#34D399', '#FBBF24', '#60A5FA'];
+
+    function renderGraphFunctionsUI() {
+      const container = document.getElementById('graphFunctionsList');
+      if (!container) return;
+      container.innerHTML = appState.graphFunctions.map((fn, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl nova-card">
+          <input type="color" value="${fn.color}" onchange="updateGraphFn(${fn.id}, 'color', this.value)" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+          <input type="checkbox" ${fn.active !== false ? 'checked' : ''} aria-label="Show function ${idx + 1}" onchange="updateGraphFn(${fn.id}, 'active', this.checked)" class="accent-purple-500" />
+          <span class="font-mono text-xs text-[var(--text-secondary)]">f${idx + 1}(x)=</span>
+          <input type="text" value="${fn.expr}" oninput="updateGraphFn(${fn.id}, 'expr', this.value)" class="flex-1 bg-transparent font-mono text-xs focus:outline-none text-white dark:text-white" />
+          ${appState.graphFunctions.length > 1 ? `<button onclick="removeGraphFn(${fn.id})" class="text-rose-400 hover:text-rose-300 px-1 text-xs">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addGraphFunction() {
+      const nextId = Date.now();
+      const color = GRAPH_PALETTE[appState.graphFunctions.length % GRAPH_PALETTE.length];
+      appState.graphFunctions.push({ id: nextId, expr: 'cos(x)', color, active: true });
+      renderGraphFunctionsUI();
+      renderGraph();
+      saveState();
+    }
+
+    function removeGraphFn(id) {
+      appState.graphFunctions = appState.graphFunctions.filter(f => f.id !== id);
+      renderGraphFunctionsUI();
+      renderGraph();
+      saveState();
+    }
+
+    function updateGraphFn(id, key, val) {
+      const fn = appState.graphFunctions.find(f => f.id === id);
+      if (fn) {
+        fn[key] = val;
+        renderGraph();
+        saveState();
+      }
+    }
+
+    function loadGraphPreset(preset) {
+      if (preset === 'trig') {
+        appState.graphFunctions = [
+          { id: 1, expr: 'sin(x)', color: '#79E8ED', active: true },
+          { id: 2, expr: 'cos(x)', color: '#A855F7', active: true }
+        ];
+      } else if (preset === 'poly') {
+        appState.graphFunctions = [
+          { id: 1, expr: 'x^3 - 3*x', color: '#C7A7FF', active: true },
+          { id: 2, expr: '3*x^2 - 3', color: '#79E8ED', active: true }
+        ];
+      } else if (preset === 'damped') {
+        appState.graphFunctions = [
+          { id: 1, expr: 'exp(-0.2*x) * sin(3*x)', color: '#79E8ED', active: true }
+        ];
+      }
+      renderGraphFunctionsUI();
+      renderGraph();
+    }
+
+    function renderGraph() {
+      const plotEl = document.getElementById('plotlyGraphContainer');
+      if (!plotEl || typeof Plotly === 'undefined') return;
+      const minRaw = document.getElementById('graphXMin')?.value;
+      const maxRaw = document.getElementById('graphXMax')?.value;
+      const xMin = minRaw === '' || minRaw == null ? -10 : Number(minRaw);
+      const xMax = maxRaw === '' || maxRaw == null ? 10 : Number(maxRaw);
+      if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) {
+        showToast('Graph range error: X Max must be greater than X Min');
+        return;
+      }
+      const samples = 600;
+      const step = (xMax - xMin) / samples;
+      const traces = [];
+      const errors = [];
+      appState.graphFunctions.forEach((fn, idx) => {
+        if (!fn.expr.trim() || fn.active === false) return;
+        try {
+          const xs = [], ys = [];
+          for (let i = 0; i <= samples; i++) {
+            const x = xMin + i * step;
+            let y = null;
+            try { y = NovaMathEngine.evaluateAtX(fn.expr, x, appState.angleMode); }
+            catch (_) { y = null; }
+            if (typeof y !== 'number' || !Number.isFinite(y) || Math.abs(y) > 1e7) y = null;
+            xs.push(x); ys.push(y);
+          }
+          if (ys.every(y => y === null)) errors.push(`f${idx + 1}: no plottable real values`);
+          traces.push({ x: xs, y: ys, type: 'scatter', mode: 'lines', connectgaps: false,
+            name: `f${idx + 1}(x) = ${fn.expr}`, line: { color: fn.color, width: 2.5 } });
+        } catch (e) { errors.push(`f${idx + 1}: ${e.message}`); }
+      });
+      const isDark = appState.theme === 'dark';
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: isDark ? '#0B0B10' : '#F8FAFC',
+        font: { family: 'JetBrains Mono, monospace', color: isDark ? '#9999AA' : '#475569', size: 11 },
+        margin: { l: 45, r: 20, t: 25, b: 40 },
+        xaxis: { range: [xMin, xMax], gridcolor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)', zerolinecolor: '#A855F7', zerolinewidth: 1.5 },
+        yaxis: { gridcolor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)', zerolinecolor: '#79E8ED', zerolinewidth: 1.5, autorange: true },
+        showlegend: true, legend: { orientation: 'h', y: 1.1 }
+      };
+      Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: true, displaylogo: false,
+        modeBarButtonsToRemove: ['select2d', 'lasso2d'] });
+      if (errors.length) showToast(errors[0]);
+    }
+
+    function resetGraphBounds() {
+      document.getElementById('graphXMin').value = -10;
+      document.getElementById('graphXMax').value = 10;
+      renderGraph();
+    }
+
+    function exportGraphPNG() {
+      const plotEl = document.getElementById('plotlyGraphContainer');
+      if (plotEl && typeof Plotly !== 'undefined') {
+        Plotly.downloadImage(plotEl, { format: 'png', width: 1200, height: 750, filename: 'nova-calc-graph' });
+      }
+    }
+
+    /* =====================================================================
+       9. EQUATION, CALCULUS, FRACTION & COMPLEX SOLVER
+       ===================================================================== */
+    function switchSolverTab(tab) {
+      document.querySelectorAll('.solver-tab').forEach(btn => {
+        const active = btn.getAttribute('data-solver-tab') === tab;
+        btn.className = active
+          ? 'solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white'
+          : 'solver-tab px-3.5 py-2 rounded-xl text-xs font-semibold nova-card';
+      });
+      document.querySelectorAll('.solver-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`solver-panel-${tab}`)?.classList.remove('hidden');
+    }
+
+    function solveQuadratic() {
+      const a = parseFloat(document.getElementById('quadA').value);
+      const b = parseFloat(document.getElementById('quadB').value);
+      const c = parseFloat(document.getElementById('quadC').value);
+      const box = document.getElementById('quadResultBox');
+
+      if (![a,b,c].every(Number.isFinite) || a === 0) {
+        box.innerHTML = `<div class="text-rose-400">Enter finite coefficients and ensure coefficient 'a' is not zero.</div>`;
+        return;
+      }
+
+      const disc = b * b - 4 * a * c;
+      const vx = NovaMathEngine.cleanFloat(-b / (2 * a), 6);
+      const vy = NovaMathEngine.cleanFloat(a * vx * vx + b * vx + c, 6);
+
+      if (disc > 0) {
+        const x1 = NovaMathEngine.cleanFloat((-b + Math.sqrt(disc)) / (2 * a), 8);
+        const x2 = NovaMathEngine.cleanFloat((-b - Math.sqrt(disc)) / (2 * a), 8);
+        box.innerHTML = `
+          <div class="text-cyan-400 font-bold">Two Real Roots: x₁ = ${x1}, x₂ = ${x2}</div>
+          <div class="text-[var(--text-secondary)]">Discriminant Δ = ${NovaMathEngine.cleanFloat(disc, 6)} (&gt; 0)</div>
+          <div class="text-[var(--text-secondary)]">Vertex: (${vx}, ${vy})</div>
+        `;
+      } else if (disc === 0) {
+        const x1 = NovaMathEngine.cleanFloat(-b / (2 * a), 8);
+        box.innerHTML = `
+          <div class="text-cyan-400 font-bold">Repeated Real Root: x = ${x1}</div>
+          <div class="text-[var(--text-secondary)]">Discriminant Δ = 0 | Vertex: (${vx}, ${vy})</div>
+        `;
+      } else {
+        const real = NovaMathEngine.cleanFloat(-b / (2 * a), 6);
+        const imag = NovaMathEngine.cleanFloat(Math.sqrt(-disc) / (2 * a), 6);
+        box.innerHTML = `
+          <div class="text-purple-300 font-bold">Complex Conjugate Roots: x = ${real} ± ${imag}i</div>
+          <div class="text-[var(--text-secondary)]">Discriminant Δ = ${NovaMathEngine.cleanFloat(disc, 6)} (&lt; 0)</div>
+          <div class="text-[var(--text-secondary)]">Vertex: (${vx}, ${vy})</div>
+        `;
+      }
+    }
+
+    function solveLinear() {
+      const a = parseFloat(document.getElementById('linA').value);
+      const b = parseFloat(document.getElementById('linB').value);
+      const c = parseFloat(document.getElementById('linC').value);
+      const box = document.getElementById('linResultBox');
+
+      if (![a,b,c].every(Number.isFinite)) { box.textContent = 'Enter finite numeric coefficients.'; return; }
+      if (a === 0) {
+        box.innerHTML = `<div class="text-rose-400">${b === c ? 'Infinite solutions (Identity)' : 'No solution (Inconsistent)'}</div>`;
+        return;
+      }
+      const x = NovaMathEngine.cleanFloat((c - b) / a, 8);
+      box.innerHTML = `
+        <div class="text-cyan-400 font-bold">Solution: x = ${x}</div>
+        <div class="text-[var(--text-secondary)]">Step 1: ${a}x = ${c} - (${b}) = ${NovaMathEngine.cleanFloat(c - b, 6)}</div>
+        <div class="text-[var(--text-secondary)]">Step 2: x = ${NovaMathEngine.cleanFloat(c - b, 6)} / ${a} = ${x}</div>
+      `;
+    }
+
+    function solveSystem2x2() {
+      const a1 = parseFloat(document.getElementById('sysA1').value);
+      const b1 = parseFloat(document.getElementById('sysB1').value);
+      const c1 = parseFloat(document.getElementById('sysC1').value);
+      const a2 = parseFloat(document.getElementById('sysA2').value);
+      const b2 = parseFloat(document.getElementById('sysB2').value);
+      const c2 = parseFloat(document.getElementById('sysC2').value);
+      const box = document.getElementById('sysResultBox');
+      if (![a1,b1,c1,a2,b2,c2].every(Number.isFinite)) { box.textContent = 'Enter valid numeric coefficients for both equations.'; return; }
+
+      const D = a1 * b2 - a2 * b1;
+      if (D === 0) {
+        box.textContent = 'Determinant D = 0: System has either no unique solution or infinitely many solutions.';
+        return;
+      }
+      const x = NovaMathEngine.cleanFloat((c1 * b2 - c2 * b1) / D, 8);
+      const y = NovaMathEngine.cleanFloat((a1 * c2 - a2 * c1) / D, 8);
+      box.textContent = `Unique Solution: x = ${x}, y = ${y}  |  Cramer's Determinant D = ${D}`;
+    }
+
+    function computeNumericalDerivative() {
+      const expr = document.getElementById('derivFunc').value.trim();
+      const x0 = Number(document.getElementById('derivPoint').value);
+      const box = document.getElementById('derivResultBox');
+      try {
+        if (!expr || !Number.isFinite(x0)) throw new Error('Enter a valid function and evaluation point.');
+        const h = Math.max(1e-5, Math.abs(x0) * 1e-5);
+        const f = x => NovaMathEngine.evaluateAtX(expr, x, appState.angleMode);
+        const deriv = (f(x0 - 2*h) - 8*f(x0 - h) + 8*f(x0 + h) - f(x0 + 2*h)) / (12*h);
+        if (!Number.isFinite(deriv)) throw new Error('Derivative is not finite at this point.');
+        box.textContent = `d/dx [${expr}] at x = ${x0} (${appState.angleMode}) → f'(${x0}) = ${NovaMathEngine.cleanFloat(deriv, 10)}`;
+      } catch (e) { box.textContent = `Derivative error: ${e.message}`; }
+    }
+
+    function computeDefiniteIntegral() {
+      const expr = document.getElementById('integFunc').value.trim();
+      const a = Number(document.getElementById('integA').value);
+      const b = Number(document.getElementById('integB').value);
+      const box = document.getElementById('integResultBox');
+      try {
+        if (!expr || !Number.isFinite(a) || !Number.isFinite(b)) throw new Error('Enter a valid integrand and finite limits.');
+        if (a === b) { box.textContent = 'Integral = 0 (equal limits).'; return; }
+        const n = 2000; // even number: composite Simpson's 1/3 rule
+        const h = (b - a) / n;
+        const f = x => NovaMathEngine.evaluateAtX(expr, x, appState.angleMode);
+        let sum = f(a) + f(b);
+        for (let i = 1; i < n; i++) sum += (i % 2 === 0 ? 2 : 4) * f(a + i*h);
+        const integral = NovaMathEngine.cleanFloat((h / 3) * sum, 10);
+        if (!Number.isFinite(integral)) throw new Error('Integral did not converge to a finite result.');
+        box.textContent = `∫[${a} → ${b}] (${expr}) dx ≈ ${integral} (${appState.angleMode} for trig functions)`;
+      } catch (e) { box.textContent = `Integration error: ${e.message}`; }
+    }
+
+    function solveSystem3x3() {
+      const box = document.getElementById('sys3ResultBox');
+      try {
+        const A = [], b = [];
+        for (let r = 1; r <= 3; r++) {
+          const row = [];
+          for (let c = 1; c <= 3; c++) {
+            const raw = document.getElementById(`sys3_${r}_${c}`).value.trim();
+            if (raw === '' || !Number.isFinite(Number(raw))) throw new Error('All coefficients must be valid numbers.');
+            row.push(Number(raw));
+          }
+          const rhsRaw = document.getElementById(`sys3_${r}_4`).value.trim();
+          if (rhsRaw === '' || !Number.isFinite(Number(rhsRaw))) throw new Error('All right-hand values must be valid numbers.');
+          const rhs = Number(rhsRaw);
+          A.push(row); b.push(rhs);
+        }
+        const m = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < 3; col++) {
+          let pivot = col;
+          for (let r = col + 1; r < 3; r++) if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
+          if (Math.abs(m[pivot][col]) < 1e-12) throw new Error('No unique solution: coefficient matrix is singular.');
+          [m[col], m[pivot]] = [m[pivot], m[col]];
+          const divisor = m[col][col];
+          for (let c = col; c < 4; c++) m[col][c] /= divisor;
+          for (let r = 0; r < 3; r++) if (r !== col) {
+            const factor = m[r][col];
+            for (let c = col; c < 4; c++) m[r][c] -= factor * m[col][c];
+          }
+        }
+        const [x,y,z] = m.map(row => NovaMathEngine.cleanFloat(row[3], 10));
+        box.textContent = `Unique solution: x = ${x}, y = ${y}, z = ${z}. Verify by substituting into all three equations.`;
+      } catch (e) { box.textContent = `System error: ${e.message}`; }
+    }
+
+    function computeFractionOp() {
+      const n1 = Number(document.getElementById('fracN1').value);
+      const d1 = Number(document.getElementById('fracD1').value);
+      const n2 = Number(document.getElementById('fracN2').value);
+      const d2 = Number(document.getElementById('fracD2').value);
+      const op = document.getElementById('fracOp').value;
+      const box = document.getElementById('fracResultBox');
+
+      if (![n1,d1,n2,d2].every(Number.isFinite) || !Number.isInteger(n1) || !Number.isInteger(d1) || !Number.isInteger(n2) || !Number.isInteger(d2)) { box.textContent = 'Enter valid integer numerators and denominators.'; return; }
+      if (d1 === 0 || d2 === 0 || (op === '/' && n2 === 0)) {
+        box.innerHTML = `<div class="text-rose-400">Denominator cannot be zero.</div>`;
+        return;
+      }
+
+      const f1 = math.fraction(n1, d1);
+      const f2 = math.fraction(n2, d2);
+      let res;
+      if (op === '+') res = math.add(f1, f2);
+      else if (op === '-') res = math.subtract(f1, f2);
+      else if (op === '*') res = math.multiply(f1, f2);
+      else res = math.divide(f1, f2);
+
+      const sign = res.s < 0 ? '-' : '';
+      const improper = res.d === 1 ? `${sign}${res.n}` : `${sign}${res.n}/${res.d}`;
+      let mixed = improper;
+      if (res.d > 1 && res.n > res.d) {
+        mixed = `${sign}${Math.floor(res.n / res.d)} ${res.n % res.d}/${res.d}`;
+      }
+      const dec = NovaMathEngine.cleanFloat((res.s * res.n) / res.d, 8);
+
+      box.innerHTML = `
+        <div class="text-cyan-400 text-sm font-bold">Reduced Fraction: ${improper}</div>
+        <div class="text-[var(--text-secondary)]">Mixed Number: ${mixed} | Decimal: ${dec}</div>
+      `;
+    }
+
+    function convertDecimalToFraction() {
+      const val = parseFloat(document.getElementById('decToFracInput').value);
+      const box = document.getElementById('decToFracResult');
+      if (!Number.isFinite(val)) { box.textContent = 'Enter a valid finite decimal.'; return; }
+      const f = math.fraction(val);
+      const sign = f.s < 0 ? '-' : '';
+      box.textContent = `${val} = ${sign}${f.n}/${f.d}`;
+    }
+
+    function computeComplex(op) {
+      const a1 = parseFloat(document.getElementById('compA1').value) || 0;
+      const b1 = parseFloat(document.getElementById('compB1').value) || 0;
+      const a2 = parseFloat(document.getElementById('compA2').value) || 0;
+      const b2 = parseFloat(document.getElementById('compB2').value) || 0;
+      const z1 = math.complex(a1, b1);
+      const z2 = math.complex(a2, b2);
+      const box = document.getElementById('complexResultBox');
+
+      if (op === 'props') {
+        const mag = NovaMathEngine.cleanFloat(math.abs(z1), 6);
+        const argRad = NovaMathEngine.cleanFloat(math.arg(z1), 6);
+        const argDeg = NovaMathEngine.cleanFloat((argRad * 180) / Math.PI, 4);
+        const conj = math.conj(z1).toString();
+        box.textContent = `|z₁| = ${mag}  |  arg(z₁) = ${argDeg}° (${argRad} rad)  |  Conjugate = ${conj}`;
+        return;
+      }
+
+      if (op === 'div' && Math.abs(a2) < 1e-14 && Math.abs(b2) < 1e-14) { box.textContent = 'Complex division error: cannot divide by zero.'; return; }
+      let res;
+      if (op === 'add') res = math.add(z1, z2);
+      else if (op === 'sub') res = math.subtract(z1, z2);
+      else if (op === 'mul') res = math.multiply(z1, z2);
+      else res = math.divide(z1, z2);
+
+      box.textContent = `Result = ${res.toString()}  |  Magnitude = ${NovaMathEngine.cleanFloat(math.abs(res), 6)}`;
+    }
+
+    /* =====================================================================
+       10. PROGRAMMER CALCULATOR (BASE-N & BITWISE)
+       ===================================================================== */
+    let progState = {
+      value: 0,
+      base: 10,
+      pendingOp: null,
+      operand: 0,
+      resetNext: false
+    };
+
+    function updateProgrammerUI() {
+      const v = progState.value >>> 0; // unsigned 32-bit view for hex/oct/bin
+      const signed = progState.value | 0;
+
+      document.getElementById('prog-val-16').textContent = v.toString(16).toUpperCase();
+      document.getElementById('prog-val-10').textContent = signed.toString(10);
+      document.getElementById('prog-val-8').textContent = v.toString(8);
+      document.getElementById('prog-val-2').textContent = v.toString(2).padStart(16, '0').replace(/(.{4})/g, '$1 ').trim();
+
+      // Highlight active base row
+      [16, 10, 8, 2].forEach(b => {
+        const row = document.getElementById(`prog-row-${b}`);
+        row.classList.toggle('bg-purple-500/15', progState.base === b);
+      });
+
+      // Enable/disable keypad digits valid for current base
+      document.querySelectorAll('#view-programmer button').forEach(btn => {
+        const txt = btn.textContent.trim();
+        if (/^[0-9A-F]$/.test(txt)) {
+          const digitVal = parseInt(txt, 16);
+          const allowed = digitVal < progState.base;
+          btn.disabled = !allowed;
+          btn.classList.toggle('opacity-30', !allowed);
+          btn.classList.toggle('pointer-events-none', !allowed);
+        }
+      });
+
+      // Render all 32 interactive bit switches (unsigned 32-bit view).
+      const bitGrid = document.getElementById('progBitGrid');
+      if (bitGrid) {
+        let html = '';
+        for (let bit = 31; bit >= 0; bit--) {
+          const isSet = ((v >>> bit) & 1) === 1;
+          html += `
+            <button onclick="toggleProgBit(${bit})" class="py-1.5 rounded-lg font-mono text-xs font-bold border transition ${isSet ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300' : 'nova-card text-zinc-500'}">
+              <div>${isSet ? 1 : 0}</div>
+              <div class="text-[8px] opacity-60">${bit}</div>
+            </button>
+          `;
+        }
+        bitGrid.innerHTML = html;
+      }
+    }
+
+    function setProgBase(base) {
+      progState.base = base;
+      updateProgrammerUI();
+    }
+
+    function toggleProgBit(bit) {
+      progState.value = (progState.value ^ (1 << bit)) | 0;
+      updateProgrammerUI();
+    }
+
+    function progInputDigit(d) {
+      const digit = parseInt(d, progState.base);
+      if (isNaN(digit)) return;
+      if (progState.resetNext) {
+        progState.value = digit;
+        progState.resetNext = false;
+      } else {
+        progState.value = ((progState.value * progState.base) + digit) | 0;
+      }
+      updateProgrammerUI();
+    }
+
+    function progBackspace() {
+      progState.value = Math.trunc(progState.value / progState.base) | 0;
+      updateProgrammerUI();
+    }
+
+    function progClear() {
+      progState.value = 0;
+      progState.operand = 0;
+      progState.pendingOp = null;
+      updateProgrammerUI();
+    }
+
+    function progBitwiseOp(op) {
+      if (op === 'NOT') {
+        progState.value = (~progState.value) | 0;
+        updateProgrammerUI();
+        return;
+      }
+      progState.operand = progState.value;
+      progState.pendingOp = op;
+      progState.resetNext = true;
+    }
+
+    function progArithmeticOp(op) {
+      progState.operand = progState.value;
+      progState.pendingOp = op;
+      progState.resetNext = true;
+    }
+
+    function progEvaluate() {
+      if (!progState.pendingOp) return;
+      const a = progState.operand;
+      const b = progState.value;
+      switch (progState.pendingOp) {
+        case 'AND': progState.value = a & b; break;
+        case 'OR': progState.value = a | b; break;
+        case 'XOR': progState.value = a ^ b; break;
+        case 'LSH': progState.value = (a << (b & 31)) | 0; break;
+        case 'RSH': progState.value = a >> (b & 31); break;
+        case '+': progState.value = (a + b) | 0; break;
+        case '-': progState.value = (a - b) | 0; break;
+        case '*': progState.value = (a * b) | 0; break;
+        case '/': if (b === 0) { showToast('Division by zero is undefined'); progState.pendingOp = null; return; } progState.value = Math.trunc(a / b) | 0; break;
+      }
+      progState.pendingOp = null;
+      progState.resetNext = true;
+      updateProgrammerUI();
+    }
+
+    /* =====================================================================
+       11. STATISTICS CALCULATOR MODULE
+       ===================================================================== */
+    function addStatValue() {
+      const inp = document.getElementById('statSingleInput');
+      const v = parseFloat(inp.value);
+      if (isNaN(v)) return;
+      appState.statsData.push(v);
+      inp.value = '';
+      saveState();
+      renderStatsView();
+    }
+
+    function importStatBatch() {
+      const raw = document.getElementById('statBatchInput').value;
+      const tokens = raw.trim().split(/[\s,]+/).filter(Boolean);
+      const nums = tokens.map(Number);
+      if (!tokens.length || nums.some(n => !Number.isFinite(n))) { showToast('Enter only valid numbers separated by commas or spaces'); return; }
+      if (nums.length) {
+        appState.statsData.push(...nums);
+        document.getElementById('statBatchInput').value = '';
+        saveState();
+        renderStatsView();
+      }
+    }
+
+    function removeStatItem(idx) {
+      appState.statsData.splice(idx, 1);
+      saveState();
+      renderStatsView();
+    }
+
+    function clearStatsData() {
+      appState.statsData = [];
+      saveState();
+      renderStatsView();
+    }
+
+    function renderStatsView() {
+      const tbody = document.getElementById('statsTableBody');
+      const grid = document.getElementById('statsMetricsGrid');
+      if (!tbody || !grid) return;
+
+      const data = appState.statsData;
+      tbody.innerHTML = data.length
+        ? data.map((val, i) => `
+          <div class="flex items-center justify-between px-3 py-2 text-xs font-mono">
+            <span class="text-[var(--text-secondary)]">#${i + 1}</span>
+            <span class="font-bold">${val}</span>
+            <button onclick="removeStatItem(${i})" class="text-rose-400 hover:text-rose-300">✕</button>
+          </div>
+        `).join('')
+        : `<div class="p-6 text-center text-xs text-[var(--text-secondary)]">Dataset is empty. Add numbers above.</div>`;
+
+      const n = data.length;
+      if (n === 0) {
+        grid.innerHTML = `<div class="col-span-full p-6 rounded-2xl nova-card text-center text-xs text-[var(--text-secondary)]">Enter at least 1 data point to compute statistical metrics.</div>`;
+        return;
+      }
+
+      const sorted = [...data].sort((a, b) => a - b);
+      const sum = data.reduce((acc, v) => acc + v, 0);
+      const sumSq = data.reduce((acc, v) => acc + v * v, 0);
+      const mean = sum / n;
+      const median = n % 2 === 1 ? sorted[Math.floor(n / 2)] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      const range = sorted[n - 1] - sorted[0];
+
+      // Mode
+      const freq = {};
+      let maxFreq = 0;
+      data.forEach(v => { freq[v] = (freq[v] || 0) + 1; if (freq[v] > maxFreq) maxFreq = freq[v]; });
+      const modes = Object.keys(freq).filter(k => freq[k] === maxFreq);
+      const modeStr = maxFreq === 1 ? 'None' : modes.join(', ');
+
+      const popVar = data.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const sampleVar = n > 1 ? data.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1) : 0;
+
+      const metrics = [
+        { label: 'Count (n)', val: n, accent: 'text-white' },
+        { label: 'Mean (x̄)', val: NovaMathEngine.cleanFloat(mean, 6), accent: 'text-[#79E8ED]' },
+        { label: 'Median', val: NovaMathEngine.cleanFloat(median, 6), accent: 'text-[#C7A7FF]' },
+        { label: 'Mode', val: modeStr, accent: 'text-purple-400' },
+        { label: 'Sum (Σx)', val: NovaMathEngine.cleanFloat(sum, 6), accent: 'text-white' },
+        { label: 'Sum Squares (Σx²)', val: NovaMathEngine.cleanFloat(sumSq, 6), accent: 'text-white' },
+        { label: 'Range', val: NovaMathEngine.cleanFloat(range, 6), accent: 'text-amber-300' },
+        { label: 'Sample Std Dev (s)', val: NovaMathEngine.cleanFloat(Math.sqrt(sampleVar), 6), accent: 'text-[#79E8ED]' },
+        { label: 'Pop. Std Dev (σ)', val: NovaMathEngine.cleanFloat(Math.sqrt(popVar), 6), accent: 'text-[#C7A7FF]' },
+        { label: 'Sample Variance (s²)', val: NovaMathEngine.cleanFloat(sampleVar, 6), accent: 'text-white' },
+        { label: 'Pop. Variance (σ²)', val: NovaMathEngine.cleanFloat(popVar, 6), accent: 'text-white' },
+        { label: 'Min / Max', val: `${sorted[0]} / ${sorted[n - 1]}`, accent: 'text-emerald-400' }
+      ];
+
+      grid.innerHTML = metrics.map(m => `
+        <div class="p-3.5 rounded-2xl nova-card">
+          <div class="text-[11px] text-[var(--text-secondary)]">${m.label}</div>
+          <div class="font-mono font-bold text-base mt-1 ${m.accent} truncate">${m.val}</div>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       12. UNIT CONVERTER (11 CATEGORIES)
+       ===================================================================== */
+    const UNIT_DATA = {
+      Length: {
+        base: 'Meter',
+        units: { Meter: 1, Kilometer: 1000, Centimeter: 0.01, Millimeter: 0.001, Mile: 1609.344, Yard: 0.9144, Foot: 0.3048, Inch: 0.0254 }
+      },
+      Weight: {
+        base: 'Kilogram',
+        units: { Kilogram: 1, Gram: 0.001, Milligram: 1e-6, MetricTon: 1000, Pound: 0.45359237, Ounce: 0.028349523 }
+      },
+      Temperature: {
+        special: true,
+        units: ['Celsius', 'Fahrenheit', 'Kelvin']
+      },
+      Speed: {
+        base: 'm/s',
+        units: { 'm/s': 1, 'km/h': 0.27777778, 'mph': 0.44704, Knot: 0.514444, 'ft/s': 0.3048 }
+      },
+      Time: {
+        base: 'Second',
+        units: { Second: 1, Millisecond: 0.001, Minute: 60, Hour: 3600, Day: 86400, Week: 604800, Year: 31557600 }
+      },
+      Area: {
+        base: 'SqMeter',
+        units: { SqMeter: 1, SqKilometer: 1e6, SqCentimeter: 1e-4, Hectare: 10000, Acre: 4046.8564, SqFoot: 0.09290304, SqInch: 0.00064516 }
+      },
+      Volume: {
+        base: 'Liter',
+        units: { Liter: 1, Milliliter: 0.001, CubicMeter: 1000, GallonUS: 3.78541178, QuartUS: 0.946353, CupUS: 0.236588 }
+      },
+      Pressure: {
+        base: 'Pascal',
+        units: { Pascal: 1, Kilopascal: 1000, Bar: 100000, Atmosphere: 101325, PSI: 6894.757, Torr: 133.322 }
+      },
+      Energy: {
+        base: 'Joule',
+        units: { Joule: 1, Kilojoule: 1000, Calorie: 4.184, Kilocalorie: 4184, WattHour: 3600, KilowattHour: 3.6e6, BTU: 1055.06 }
+      },
+      Power: {
+        base: 'Watt',
+        units: { Watt: 1, Kilowatt: 1000, Megawatt: 1e6, Horsepower: 745.69987 }
+      },
+      'Digital Storage': {
+        base: 'Byte',
+        units: { Bit: 0.125, Byte: 1, Kilobyte: 1024, Megabyte: 1048576, Gigabyte: 1073741824, Terabyte: 1099511627776 }
+      }
+    };
+
+    let currentConvCategory = 'Length';
+
+    function initUnitConverter() {
+      const catContainer = document.getElementById('converterCategories');
+      if (!catContainer) return;
+      catContainer.innerHTML = Object.keys(UNIT_DATA).map(cat => `
+        <button onclick="selectConverterCategory('${cat}')" data-conv-cat="${cat}" class="conv-cat-btn px-3 py-1.5 rounded-xl text-xs font-medium ${cat === currentConvCategory ? 'bg-purple-600 text-white' : 'nova-card'}">
+          ${cat}
+        </button>
+      `).join('');
+      selectConverterCategory(currentConvCategory);
+    }
+
+    function selectConverterCategory(cat) {
+      currentConvCategory = cat;
+      document.querySelectorAll('.conv-cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-conv-cat') === cat;
+        btn.className = active
+          ? 'conv-cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-purple-600 text-white'
+          : 'conv-cat-btn px-3 py-1.5 rounded-xl text-xs font-medium nova-card';
+      });
+
+      const cfg = UNIT_DATA[cat];
+      const unitNames = cfg.special ? cfg.units : Object.keys(cfg.units);
+      const fromSel = document.getElementById('convFromUnit');
+      const toSel = document.getElementById('convToUnit');
+      fromSel.innerHTML = unitNames.map(u => `<option value="${u}">${u}</option>`).join('');
+      toSel.innerHTML = unitNames.map((u, i) => `<option value="${u}" ${i === 1 ? 'selected' : ''}>${u}</option>`).join('');
+      runUnitConversion();
+    }
+
+    function swapConverterUnits() {
+      const fromSel = document.getElementById('convFromUnit');
+      const toSel = document.getElementById('convToUnit');
+      const temp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = temp;
+      runUnitConversion();
+    }
+
+    function runUnitConversion() {
+      const val = parseFloat(document.getElementById('convInputVal').value);
+      const from = document.getElementById('convFromUnit').value;
+      const to = document.getElementById('convToUnit').value;
+      const outEl = document.getElementById('convOutputVal');
+
+      if (isNaN(val)) {
+        outEl.textContent = '0';
+        return;
+      }
+
+      const cfg = UNIT_DATA[currentConvCategory];
+      let result = val;
+
+      if (cfg.special) {
+        // Temperature conversions
+        let celsius = val;
+        if (from === 'Fahrenheit') celsius = (val - 32) * (5 / 9);
+        else if (from === 'Kelvin') celsius = val - 273.15;
+
+        if (to === 'Celsius') result = celsius;
+        else if (to === 'Fahrenheit') result = celsius * (9 / 5) + 32;
+        else if (to === 'Kelvin') result = celsius + 273.15;
+      } else {
+        const inBase = val * cfg.units[from];
+        result = inBase / cfg.units[to];
+      }
+
+      outEl.textContent = NovaMathEngine.cleanFloat(result, 8);
+    }
+
+    /* =====================================================================
+       13. MATRIX & VECTOR CALCULATOR MODULE
+       ===================================================================== */
+    let matrixDim = 2;
+
+    function setMatrixSize(dim) {
+      matrixDim = dim;
+      document.getElementById('matSize2Btn').className = dim === 2 ? 'px-3 py-1 rounded-lg bg-purple-600 text-white text-xs font-mono' : 'px-3 py-1 rounded-lg nova-card text-xs font-mono';
+      document.getElementById('matSize3Btn').className = dim === 3 ? 'px-3 py-1 rounded-lg bg-purple-600 text-white text-xs font-mono' : 'px-3 py-1 rounded-lg nova-card text-xs font-mono';
+      renderMatrixGrids();
+    }
+
+    function renderMatrixGrids() {
+      const gridA = document.getElementById('matrixAGrid');
+      const gridB = document.getElementById('matrixBGrid');
+      if (!gridA || !gridB) return;
+
+      gridA.className = `grid grid-cols-${matrixDim} gap-2`;
+      gridB.className = `grid grid-cols-${matrixDim} gap-2`;
+
+      const defaultA = matrixDim === 2 ? [4, 7, 2, 6] : [2, 1, 3, 0, 4, 1, 5, 2, 2];
+      const defaultB = matrixDim === 2 ? [1, 2, 3, 4] : [1, 0, 2, 3, 1, 0, 0, 2, 1];
+
+      gridA.innerHTML = defaultA.map((val, i) => `
+        <input id="matA_${i}" type="number" value="${val}" class="w-full px-2.5 py-2 rounded-xl nova-card text-center font-mono text-xs" />
+      `).join('');
+
+      gridB.innerHTML = defaultB.map((val, i) => `
+        <input id="matB_${i}" type="number" value="${val}" class="w-full px-2.5 py-2 rounded-xl nova-card text-center font-mono text-xs" />
+      `).join('');
+    }
+
+    function readMatrix(prefix) {
+      const mat = [];
+      for (let r = 0; r < matrixDim; r++) {
+        const row = [];
+        for (let c = 0; c < matrixDim; c++) {
+          const idx = r * matrixDim + c;
+          const input = document.getElementById(`${prefix}_${idx}`);
+          const raw = input.value.trim();
+          if (raw === '' || !Number.isFinite(Number(raw))) throw new Error(`Matrix ${prefix.slice(-1)} contains an empty or invalid cell at row ${r + 1}, column ${c + 1}.`);
+          row.push(Number(raw));
+        }
+        mat.push(row);
+      }
+      return mat;
+    }
+
+    function formatMatrixOutput(mat) {
+      return mat.map(row => '[ ' + row.map(v => String(NovaMathEngine.cleanFloat(v, 5)).padStart(7, ' ')).join('  ') + ' ]').join('\n');
+    }
+
+    function computeMatrixOp(op) {
+      const box = document.getElementById('matrixResultBox');
+      try {
+        const A = readMatrix('matA');
+        const B = readMatrix('matB');
+        if (op === 'add') box.textContent = `A + B =\n${formatMatrixOutput(math.add(A, B))}`;
+        else if (op === 'sub') box.textContent = `A − B =\n${formatMatrixOutput(math.subtract(A, B))}`;
+        else if (op === 'mul') box.textContent = `A × B =\n${formatMatrixOutput(math.multiply(A, B))}`;
+        else if (op === 'detA') box.textContent = `det(A) = ${NovaMathEngine.cleanFloat(math.det(A), 8)}`;
+        else if (op === 'invA') {
+          if (Math.abs(math.det(A)) < 1e-12) throw new Error('Matrix A is singular (det = 0); inverse does not exist.');
+          box.textContent = `inv(A) =\n${formatMatrixOutput(math.inv(A))}`;
+        } else if (op === 'transA') {
+          box.textContent = `transpose(A) =\n${formatMatrixOutput(math.transpose(A))}`;
+        }
+      } catch (e) {
+        box.textContent = `Matrix Error: ${e.message}`;
+      }
+    }
+
+    function computeVectorOp(op) {
+      const u = [
+        parseFloat(document.getElementById('vecUx').value) || 0,
+        parseFloat(document.getElementById('vecUy').value) || 0,
+        parseFloat(document.getElementById('vecUz').value) || 0
+      ];
+      const v = [
+        parseFloat(document.getElementById('vecVx').value) || 0,
+        parseFloat(document.getElementById('vecVy').value) || 0,
+        parseFloat(document.getElementById('vecVz').value) || 0
+      ];
+      const box = document.getElementById('vectorResultBox');
+
+      if (op === 'add') {
+        const res = math.add(u, v);
+        box.textContent = `u + v = ⟨${res.join(', ')}⟩`;
+      } else if (op === 'dot') {
+        box.textContent = `u · v = ${NovaMathEngine.cleanFloat(math.dot(u, v), 8)}`;
+      } else if (op === 'cross') {
+        const c = math.cross(u, v);
+        box.textContent = `u × v = ⟨${c.map(n => NovaMathEngine.cleanFloat(n, 6)).join(', ')}⟩`;
+      } else if (op === 'mag') {
+        const magU = Math.hypot(...u);
+        const magV = Math.hypot(...v);
+        const dot = math.dot(u, v);
+        const angleRad = (magU && magV) ? Math.acos(Math.max(-1, Math.min(1, dot / (magU * magV)))) : 0;
+        const angle = appState.angleMode === 'DEG' ? angleRad * 180 / Math.PI : appState.angleMode === 'GRAD' ? angleRad * 200 / Math.PI : angleRad;
+        const suffix = appState.angleMode === 'RAD' ? ' rad' : appState.angleMode === 'GRAD' ? ' gon' : '°';
+        box.textContent = `|u| = ${NovaMathEngine.cleanFloat(magU, 6)}  |  |v| = ${NovaMathEngine.cleanFloat(magV, 6)}  |  Angle θ = ${NovaMathEngine.cleanFloat(angle, 6)}${suffix}`;
+      }
+    }
+
+    /* =====================================================================
+       14. SETTINGS, THEME, KEYBOARD SHORTCUTS & INITIALIZATION
+       ===================================================================== */
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      if (appState.currentView === 'graphing') renderGraph();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (appState.theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.setAttribute('data-lucide', 'moon');
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function updatePrecision(val) {
+      appState.precision = parseInt(val, 10) || 10;
+      saveState();
+      evaluateExpression(false);
+    }
+
+    function toggleSoundSetting(enabled) {
+      appState.soundEnabled = enabled;
+      saveState();
+      if (enabled) playKeySound(660);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('novaToast');
+      const msgEl = document.getElementById('novaToastMsg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // Physical Keyboard Shortcuts for Scientific & Standard Modes
+    document.addEventListener('keydown', (e) => {
+      if (appState.currentView !== 'scientific' && appState.currentView !== 'standard') return;
+      const input = exprInput();
+      const isFocused = document.activeElement === input;
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        evaluateExpression(true);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        clearExpression();
+        return;
+      }
+
+      if (!isFocused) {
+        if (/^[0-9.()+\-*/^%]$/.test(e.key)) {
+          e.preventDefault();
+          const mapped = e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key;
+          appendToken(mapped);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          backspaceExpression();
+        }
+      }
+    });
+
+    // Window Onload Bootstrap
+    window.addEventListener('load', () => {
+      loadState();
+      applyTheme();
+
+      // Sync Settings Controls
+      document.getElementById('settingAngleMode').value = appState.angleMode;
+      document.getElementById('settingPrecision').value = String(appState.precision);
+      document.getElementById('settingFormat').value = appState.formatMode;
+      document.getElementById('settingSoundToggle').checked = appState.soundEnabled;
+
+      // Initialize Sub-modules
+      updateIndicators();
+      renderHistoryLists();
+      renderRightMemory();
+      renderGraphFunctionsUI();
+      updateProgrammerUI();
+      renderStatsView();
+      initUnitConverter();
+      renderMatrixGrids();
+
+      // Input listener for live calculation preview
+      const inp = exprInput();
+      if (inp) {
+        inp.addEventListener('input', livePreviewResult);
+      }
+
+      // Initialize Three.js 3D Pastel Sculpture & Lucide Icons
+      initHero3D();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      // Start on Overview Landing Experience
+      navigateTo('overview');
+    });
+  </script>
+</body>
+</html>
